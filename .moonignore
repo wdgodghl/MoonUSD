@@ -1,0 +1,17 @@
+_build/
+target/
+.git/
+.github/
+.mooncakes/
+tools/
+tests/
+examples/
+api/
+cmd/
+*_test.mbt
+*_wbtest.mbt
+*.log
+.env*
+private/
+submission/
+申报材料/

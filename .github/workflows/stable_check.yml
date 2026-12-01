@@ -79,3 +79,6 @@ jobs:
       - name: Differential composition and export tests
         if: runner.os == 'Linux'
         run: python tools/verify_openusd.py
+
+      - name: Package boundaries and clean external consumer
+        run: python tools/check-package.py

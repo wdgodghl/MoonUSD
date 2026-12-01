@@ -1,0 +1,6 @@
+#usda 1.0
+def "High" (references = @asset.usda@) {}
+def "Low" (
+ references = @asset.usda@
+ variants = { string lod = "low" }
+) {}

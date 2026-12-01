@@ -57,3 +57,46 @@ test "nested variants references within variants and multiple sets fail" {
     )
   }
 }
+
+///|
+test "public variant authoring takes owned snapshots and selection can recompose" {
+  let layer = @moonusd.Layer::new("scene")
+  let owner = layer.define_prim("/A")
+  let patch = @moonusd.Layer::new("patch")
+  let root = @moonusd.PrimSpec::new("/A", @moonusd.Over)
+  root.set_attribute(
+    @moonusd.Attribute::new("x", "int", value=@moonusd.IntValue(2L)),
+  )
+  patch.add_prim(root)
+  owner.set_variant("lod", "high", patch)
+  root.set_attribute(
+    @moonusd.Attribute::new("x", "int", value=@moonusd.IntValue(9L)),
+  )
+  owner.select_variant("lod", "high")
+  let store = @moonusd.LayerStore::new()
+  store.add(layer)
+  assert_eq(
+    @moonusd.compose(store, "scene").attribute_value("/A", "x"),
+    Some(@moonusd.IntValue(2L)),
+  )
+  let copy = owner.variant("high").unwrap()
+  copy
+  .prim("/A")
+  .unwrap()
+  .set_attribute(
+    @moonusd.Attribute::new("x", "int", value=@moonusd.IntValue(7L)),
+  )
+  assert_eq(owner.variant_set_name(), Some("lod"))
+  assert_eq(owner.variant_selection(), Some("high"))
+  assert_eq(
+    owner
+    .variant("high")
+    .unwrap()
+    .prim("/A")
+    .unwrap()
+    .attribute("x")
+    .unwrap()
+    .default_value(),
+    Some(@moonusd.IntValue(2L)),
+  )
+}

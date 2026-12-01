@@ -1,0 +1,5 @@
+#usda 1.0
+(subLayers = [@assembly.usda@])
+over "Low" {
+ custom token label = "shot override"
+}

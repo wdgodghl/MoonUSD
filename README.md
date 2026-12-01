@@ -4,7 +4,7 @@
 
 MoonUSD 是 MoonBit 原生的 USD 场景描述与组合库。我希望让 MoonBit 工具直接读取、编辑和组合 USD 场景，为资产流水线、场景编辑器、渲染与仿真程序提供可复用的基础设施。
 
-当前 `0.1.1` 实现了一个明确限定的 USDA 与组合子集：层级场景、带类型属性、关系、稳定文本读写、有序子图层、内外部引用、引用列表编辑、时间采样及场景扁平化。核心处理全部使用 MoonBit，不需要在运行时调用 OpenUSD、Python 或 Three.js。完整支持范围见 [COMPATIBILITY.md](COMPATIBILITY.md)。
+当前 `0.1.2` 实现了限定范围内的 USDA 场景编辑、稳定文本读写、子图层与引用组合、受限变体、属性元数据、时间采样、检查及扁平化导出。核心处理全部使用 MoonBit，不需要在运行时调用 OpenUSD、Python 或 Three.js。完整支持范围见 [COMPATIBILITY.md](COMPATIBILITY.md)，逐项验证记录见 [DELIVERY.md](DELIVERY.md)。
 
 本届最终交付的必做功能、变体限制、对照测试和发布门槛统一记录于 [最终验收边界](ACCEPTANCE.md)。该文档描述目标，当前支持状态以兼容性文档为准。
 
@@ -22,6 +22,8 @@ moon run cmd/main
 示例先创建一个带时间采样的 Cube 资产，再通过引用装配到 `/World/Box`。输出包含 `animated size at frame 5 = 2` 和可重新打开的扁平化 USDA。
 
 当前通过源码提供使用方式，尚未发布到 mooncakes.io；发布准备完成后将提供注册表安装说明。
+
+在现有项目使用源码库时，可将本仓库和应用放入同一 [MoonBit workspace](https://docs.moonbitlang.com/en/stable/toolchain/moon/module.html)：父目录 `moon.work` 写入 `members = ["MoonUSD", "app"]`，应用 `moon.mod` 声明 `import { "wdgodghl/moonusd@0.1.2" }`。workspace 会从本地成员解析依赖，无需注册表发布。`tools/check-package.py` 自动验证从打包产物创建干净的外部使用项目。
 
 ## MoonBit API
 
@@ -51,13 +53,27 @@ node tools/moonusd.mjs inspect examples/assembly.json
 node tools/moonusd.mjs flatten examples/assembly.json _build/assembly.usda
 node tools/moonusd.mjs inspect examples/animation.json
 node tools/moonusd.mjs inspect examples/mesh.json
+node tools/moonusd.mjs inspect examples/variants.json
+moon run cmd/mesh
 ```
+
+普通 USDA 文件入口必须显式指定资产根目录：
+
+```sh
+node tools/moonusd.mjs inspect-file examples/files/scene.usda --asset-root examples/files --queries examples/files/queries.json
+node tools/moonusd.mjs flatten-file examples/files/scene.usda _build/scene.usda --asset-root examples/files
+```
+
+文件适配器只加载资产目录内的依赖，拒绝越界、符号链接别名、URI 与网络访问；库层仍不承担文件 IO。`--queries` 接受与场景包相同的查询数组。两种输入方式的检查数据和扁平化结果由自动化测试比较。
+
+受限变体支持每个 Prim 一个集合、多个选项、无选择/清空选择、较强图层覆盖和引用处选择。API 可调用 `variant_set_name()`、`variant_names()`、`variant()` 查询，以 `set_variant(...)` 创作意见，以 `select_variant(set, choice)` 改变输入图层选择；将更新图层加入 Store 后重新 `compose`。已有 Stage 保持独立。嵌套变体、同一 Prim 多集合及变体内引用不在范围内。
 
 | 场景 | 输入与处理 | 可观察输出 |
 | --- | --- | --- |
 | 资产装配与镜头覆盖 | 引用独立 Box 资产，通过子图层和局部意见调整尺寸 | `/World/Box/Mesh.size = 4`；关系路径随引用映射；导出单图层 USDA |
 | 动画数据检查 | 加载 Actor 的位移采样，在第 5 帧查询插值与保持模式 | 线性位移 `[5, 10, 15]`；保持位移 `[0, 0, 0]`；整数帧值保持为 `1` |
 | 程序化网格交换 | 读取三角形顶点、拓扑、显示颜色和单位信息 | 结构化 JSON 可供渲染器使用；可导出后交给 OpenUSD 打开 |
+| 双资产变体配置 | `examples/variants.json` 引用同一资产两次，分别选 high/low，再应用镜头覆盖 | `/High.faces = 100`、`/Low.faces = 10`、Low 标签为 `shot override`；只有 High 包含 Detail 子 Prim |
 
 JSON 中 `int64` 的十进制文本保持精确；JavaScript 消费方需要自行选择支持大整数的 JSON 读取方式。场景包是 MoonUSD 的宿主接口格式，USD 交换格式为 USDA。
 
@@ -81,15 +97,17 @@ git diff --exit-code
 python -m pip install -r tools/requirements-oracle.txt
 moon build --target js --release
 python tools/verify_openusd.py
+node tools/test-host.mjs
+python tools/check-package.py
 ```
 
-当前 11 组场景分别比较组合结果及导出 USDA 重新打开后的结果，参考版本固定为 `usd-core==26.11`。测试范围包含已创作属性、关系目标和指定时间查询，不代表完整 USD 一致性认证。
+当前 25 组场景分别比较组合结果及导出 USDA 重新打开后的结果，参考版本固定为 `usd-core==26.11`，另验证通过 MoonBit API 生成的网格。测试范围包含已创作属性、图层/Prim/属性元数据、关系目标和指定时间查询。核心测试包含 5,000 Prim、32 级层级和 32 个依赖图层的规模回归；负向用例覆盖格式、类型、环路、缺失资产、变体约束、目录越界及资源上限。它们不代表完整 USD 一致性认证。
 
 ## 结构和后续工作
 
 `path.mbt`、`value.mbt`、`model.mbt` 提供场景模型；`lexer.mbt`、`parser.mbt`、`writer.mbt` 处理文本；`composition.mbt`、`references.mbt`、`time.mbt` 负责组合与采样；`inspection.mbt` 与 `api/` 提供宿主接口。`tools/moonusd.mjs` 只负责文件读写和参数处理。
 
-属性元数据和浮点精度规范化已加入实现，变更见 [CHANGELOG.md](CHANGELOG.md)。后续补齐受限变体、普通 USDA 文件入口、诊断和对照场景，并发布到 mooncakes.io。类型集合和排除项已在验收范围中固定；USDC、USDZ、完整组合算法、Schema fallback、材质求值和渲染不纳入本届交付。
+变更见 [CHANGELOG.md](CHANGELOG.md)。限定范围内的功能、工作流及本地打包验证已实现；mooncakes.io 发布及注册表安装验证尚未进行。类型集合和排除项已在验收范围中固定；USDC、USDZ、完整组合算法、Schema fallback、材质求值和渲染不纳入本届交付。
 
 ## 来源与许可证
 

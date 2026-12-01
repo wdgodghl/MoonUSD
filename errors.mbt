@@ -24,5 +24,5 @@ pub fn UsdError::to_string(self : UsdError) -> String {
 ///|
 /// Library version. Supported USD behavior is documented separately.
 pub fn version() -> String {
-  "0.1.1"
+  "0.1.2"
 }

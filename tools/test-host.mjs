@@ -48,6 +48,13 @@ try {
   const restricted = path.join(workspace, 'restricted');
   await mkdir(restricted);
   const rootFile = path.join(restricted, 'root.usda');
+  await writeFile(rootFile, '#usda 1.0\ndef "A" (delete references = @absent.usda@</Asset>) {}\n');
+  const removed = run('inspect-file', rootFile, '--asset-root', restricted);
+  assert.equal(removed.status, 0, removed.stderr);
+  await writeFile(rootFile, '#usda 1.0\ndef "A" (references = @absent.usda@</Asset>) {}\n');
+  const missing = run('inspect-file', rootFile, '--asset-root', restricted);
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /missing layer/);
   await writeFile(path.join(workspace, 'outside.usda'), '#usda 1.0\ndef "Outside" {}\n');
   await writeFile(rootFile, '#usda 1.0\n(subLayers = [@../outside.usda@])\n');
   await assert.rejects(loadScene(rootFile, restricted), /escapes asset root/);

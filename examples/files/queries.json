@@ -1,0 +1,14 @@
+[
+  {
+    "prim": "/High",
+    "attribute": "faces"
+  },
+  {
+    "prim": "/Low",
+    "attribute": "faces"
+  },
+  {
+    "prim": "/Low",
+    "attribute": "label"
+  }
+]

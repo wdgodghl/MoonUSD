@@ -19,12 +19,12 @@ pub fn PrimSpec::select_variant(
   set : String,
   choice : String,
 ) -> Unit raise UsdError {
-  let declared = self.variant_declared
-  self.declare_variant_set(set)
-  self.variant_declared = declared
   if choice != "" && !valid_identifier(choice) {
     raise InvalidPath(choice)
   }
+  let declared = self.variant_declared
+  self.declare_variant_set(set)
+  self.variant_declared = declared
   self.variant_selection = Some(choice)
 }
 
@@ -75,8 +75,9 @@ pub fn PrimSpec::set_variant(
       raise InvalidPath("missing variant parent: " + path)
     }
   }
+  let snapshot = opinions.copy()
   self.declare_variant_set(set)
-  self.variants[choice] = opinions.copy()
+  self.variants[choice] = snapshot
 }
 
 ///|

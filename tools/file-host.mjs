@@ -38,7 +38,13 @@ export async function loadScene(rootFile, assetRoot) {
       if (!asset || /[\\:#?\u0000]/.test(asset) || asset.startsWith('/') || path.isAbsolute(asset)) {
         throw new Error(`unsupported asset identifier: ${asset}`);
       }
-      await load(path.resolve(path.dirname(absolute), asset));
+      try {
+        await load(path.resolve(path.dirname(absolute), asset));
+      } catch (error) {
+        // A removed reference may name an absent asset. The MoonBit composer
+        // diagnoses missing layers only when an effective composition arc uses them.
+        if (error.code !== 'ENOENT') throw error;
+      }
     }
     return id;
   }
