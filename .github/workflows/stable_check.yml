@@ -69,6 +69,9 @@ jobs:
       - name: Run inspection example
         run: node tools/moonusd.mjs inspect examples/assembly.json
 
+      - name: File host boundaries and complete workflows
+        run: node tools/test-host.mjs
+
       - name: Install fixed OpenUSD oracle
         if: runner.os == 'Linux'
         run: python -m pip install -r tools/requirements-oracle.txt

@@ -1,0 +1,33 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "scene.usda": "#usda 1.0\ndef \"A\" {\n double[] x.timeSamples = { 0: [0, 2], 10: [10, 12] }\n double[] changing.timeSamples = { 0: [0], 10: [10, 12] }\n token state.timeSamples = { 0: \"idle\", 10: \"moving\" }\n double3 xformOp:scale.timeSamples = { 0: (1, 1, 1), 10: (2, 2, 2) }\n}\n"
+  },
+  "queries": [
+    {
+      "prim": "/A",
+      "attribute": "x",
+      "time": 5
+    },
+    {
+      "prim": "/A",
+      "attribute": "changing",
+      "time": 5
+    },
+    {
+      "prim": "/A",
+      "attribute": "state",
+      "time": 5
+    },
+    {
+      "prim": "/A",
+      "attribute": "state",
+      "time": 10
+    },
+    {
+      "prim": "/A",
+      "attribute": "xformOp:scale",
+      "time": 5
+    }
+  ]
+}

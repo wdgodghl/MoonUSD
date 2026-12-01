@@ -10,7 +10,7 @@ const workspace = await mkdtemp(path.join(tmpdir(), 'moonusd-host-'));
 const run = (...args) => spawnSync(process.execPath, ['tools/moonusd.mjs', ...args], {encoding: 'utf8'});
 try {
   // Exercise both public CLI paths against all checked-in scene bundles.
-  const fixtures = ['examples/assembly.json', 'examples/animation.json', 'examples/mesh.json', 'tests/fixtures/variant-reference.json'];
+  const fixtures = ['examples/assembly.json', 'examples/animation.json', 'examples/mesh.json', 'examples/variants.json', 'tests/fixtures/scalar-boundaries.json'];
   for (let index = 0; index < fixtures.length; index++) {
     const bundle = JSON.parse(await readFile(fixtures[index], 'utf8'));
     const directory = path.join(workspace, `scene-${index}`);
@@ -28,11 +28,23 @@ try {
     assert.equal(fileResult.status, 0, fileResult.stderr);
     assert.equal(bundleResult.status, 0, bundleResult.stderr);
     assert.deepEqual(JSON.parse(fileResult.stdout), JSON.parse(bundleResult.stdout));
+    if (fixtures[index].includes('scalar-boundaries')) {
+      assert.match(fileResult.stdout, /9223372036854775807/);
+      assert.match(fileResult.stdout, /-9223372036854775808/);
+    }
     const output = path.join(workspace, `flattened-${index}.usda`);
     const flattened = run('flatten-file', input, output, '--asset-root', directory);
     assert.equal(flattened.status, 0, flattened.stderr);
     assert.equal(await readFile(output, 'utf8'), JSON.parse(inspectBundle(JSON.stringify(bundle))).usda);
   }
+  const generated = spawnSync(process.execPath, ['_build/js/release/build/cmd/mesh/mesh.js'], {encoding: 'utf8'});
+  assert.equal(generated.status, 0, generated.stderr);
+  const meshInput = JSON.parse(await readFile('examples/mesh.json', 'utf8'));
+  const expectedMesh = JSON.parse(inspectBundle(JSON.stringify(meshInput)));
+  meshInput.layers['mesh.usda'] = generated.stdout;
+  const actualMesh = JSON.parse(inspectBundle(JSON.stringify(meshInput)));
+  assert.equal(actualMesh.error, undefined);
+  assert.deepEqual(actualMesh, expectedMesh);
   const restricted = path.join(workspace, 'restricted');
   await mkdir(restricted);
   const rootFile = path.join(restricted, 'root.usda');

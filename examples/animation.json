@@ -1,13 +1,55 @@
 {
   "root": "shot.usda",
   "layers": {
-    "motion.usda": "#usda 1.0\ndef Xform \"Actor\"\n{\n    double3 xformOp:translate.timeSamples = { 0: (0, 0, 0), 10: (10, 20, 30) }\n    uniform token[] xformOpOrder = [\"xformOp:translate\"]\n    custom int frame.timeSamples = { 0: 1, 10: 2 }\n}\n",
+    "motion.usda": "#usda 1.0\ndef Xform \"Actor\"\n{\n    double3 xformOp:translate.timeSamples = { 0: (0, 0, 0), 10: (10, 20, 30) }\n    double3 xformOp:scale.timeSamples = { 0: (1, 1, 1), 10: (2, 2, 2) }\n    token state.timeSamples = { 0: \"idle\", 10: \"moving\" }\n    uniform token[] xformOpOrder = [\"xformOp:translate\"]\n    custom int frame.timeSamples = { 0: 1, 10: 2 }\n}\n",
     "shot.usda": "#usda 1.0\n(subLayers = [@motion.usda@]\n startTimeCode = 0\n endTimeCode = 10\n timeCodesPerSecond = 24)\n"
   },
   "queries": [
-    {"prim": "/Actor", "attribute": "xformOp:translate", "time": 5},
-    {"prim": "/Actor", "attribute": "xformOp:translate", "time": 5, "interpolation": "held"},
-    {"prim": "/Actor", "attribute": "frame", "time": 5},
-    {"prim": "/Actor", "attribute": "frame", "time": 10}
+    {
+      "prim": "/Actor",
+      "attribute": "xformOp:translate",
+      "time": 5
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "xformOp:translate",
+      "time": 5,
+      "interpolation": "held"
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "frame",
+      "time": 5
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "frame",
+      "time": 10
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "xformOp:scale",
+      "time": 5
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "state",
+      "time": 5
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "state",
+      "time": 10
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "xformOp:translate",
+      "time": -1
+    },
+    {
+      "prim": "/Actor",
+      "attribute": "xformOp:translate",
+      "time": 11
+    }
   ]
 }

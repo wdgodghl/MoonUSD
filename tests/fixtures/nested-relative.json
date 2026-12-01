@@ -1,0 +1,18 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "assets/base.usda": "#usda 1.0\ndef \"A\" {\n int x = 1\n}\n",
+    "layers/nested/mid.usda": "#usda 1.0\n(subLayers = [@../../assets/base.usda@])\nover \"A\" {\n int y = 2\n}\n",
+    "scene.usda": "#usda 1.0\n(subLayers = [@layers/nested/mid.usda@])\n"
+  },
+  "queries": [
+    {
+      "prim": "/A",
+      "attribute": "x"
+    },
+    {
+      "prim": "/A",
+      "attribute": "y"
+    }
+  ]
+}

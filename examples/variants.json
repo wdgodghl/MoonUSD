@@ -1,0 +1,22 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "asset.usda": "#usda 1.0\n(defaultPrim = \"Asset\")\ndef \"Asset\" (\n prepend variantSets = \"lod\"\n variants = { string lod = \"high\" }\n) {\n variantSet \"lod\" = {\n  \"high\" {\n   int faces = 100\n   def \"Detail\" {\n    rel owner = </Asset>\n   }\n  }\n  \"low\" {\n   int faces = 10\n  }\n }\n}\n",
+    "assembly.usda": "#usda 1.0\ndef \"High\" (references = @asset.usda@) {}\ndef \"Low\" (\n references = @asset.usda@\n variants = { string lod = \"low\" }\n) {}\n",
+    "scene.usda": "#usda 1.0\n(subLayers = [@assembly.usda@])\nover \"Low\" {\n custom token label = \"shot override\"\n}\n"
+  },
+  "queries": [
+    {
+      "prim": "/High",
+      "attribute": "faces"
+    },
+    {
+      "prim": "/Low",
+      "attribute": "faces"
+    },
+    {
+      "prim": "/Low",
+      "attribute": "label"
+    }
+  ]
+}

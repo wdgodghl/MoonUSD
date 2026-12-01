@@ -1,0 +1,17 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "asset.usda": "#usda 1.0\ndef \"Asset\" {\n int x = 1\n def \"Child\" {\n  int y = 2\n }\n}\n",
+    "scene.usda": "#usda 1.0\ndef \"A\" (references = @asset.usda@</Asset>\n prepend variantSets = \"look\"\n variants = { string look = \"chosen\" }) {\n variantSet \"look\" = {\n  \"chosen\" {\n   int x = 3\n   over \"Child\" { int y = 4\n   }\n  }\n }\n}\n"
+  },
+  "queries": [
+    {
+      "prim": "/A",
+      "attribute": "x"
+    },
+    {
+      "prim": "/A/Child",
+      "attribute": "y"
+    }
+  ]
+}

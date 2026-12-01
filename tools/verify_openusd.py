@@ -101,9 +101,28 @@ def verify(bundle_path):
     print(f"PASS {bundle_path.relative_to(ROOT)} (composition + flattened export)")
 
 
+def verify_generated_mesh():
+    generated = subprocess.run(["node", "_build/js/release/build/cmd/mesh/mesh.js"], cwd=ROOT,
+                               text=True, encoding="utf-8", capture_output=True, check=True).stdout
+    layer = Sdf.Layer.CreateAnonymous("generated.usda")
+    assert layer.ImportFromString(generated)
+    stage = Usd.Stage.Open(layer)
+    mesh = stage.GetPrimAtPath("/Triangle")
+    assert mesh.GetTypeName() == "Mesh"
+    assert plain(mesh.GetAttribute("points").Get()) == [[0, 0, 0], [1, 0, 0], [0, 1, 0]]
+    assert plain(mesh.GetAttribute("faceVertexCounts").Get()) == [3]
+    assert plain(mesh.GetAttribute("faceVertexIndices").Get()) == [0, 1, 2]
+    assert mesh.GetAttribute("primvars:displayColor").GetMetadata("interpolation") == "constant"
+    assert stage.GetMetadata("metersPerUnit") == 1
+    assert stage.GetMetadata("upAxis") == "Y"
+    print("PASS programmatic MoonBit mesh -> USDA -> OpenUSD")
+
+
 if __name__ == "__main__":
     assert Usd.GetVersion() == (0, 26, 11), Usd.GetVersion()
     fixtures = sorted((ROOT / "examples").glob("*.json")) + sorted((ROOT / "tests/fixtures").glob("*.json"))
     for fixture in fixtures:
         verify(fixture)
+    assert len(fixtures) >= 24, "acceptance baseline requires at least 24 independent scene bundles"
+    verify_generated_mesh()
     print(f"OpenUSD 26.11: {len(fixtures)} scene bundles verified")

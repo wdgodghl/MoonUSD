@@ -1,0 +1,7 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "scene.usda": "#usda 1.0\ndef \"Data\" {\n int[] counts = [1, 2, 3]\n bool[] flags = [true, false]\n token[] labels = [\"a\", \"b\"]\n asset[] images = [@a.png@, @b.png@]\n double4[] vectors = [(1, 2, 3, 4), (4, 3, 2, 1)]\n texCoord2f[] uv = [(0.1, 0.2), (0.3, 0.4)]\n}\n"
+  },
+  "queries": []
+}

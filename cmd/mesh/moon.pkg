@@ -1,0 +1,5 @@
+import {
+  "wdgodghl/moonusd",
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,16 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "scene.usda": "#usda 1.0\ndef \"Data\" {\n int64 minimum = -9223372036854775808\n int64 maximum = 9223372036854775807\n int lowest = -2147483648\n int highest = 2147483647\n bool enabled = true\n token label = \"render\"\n asset texture = @textures/a.png@\n string description = \"中文\\ntext\"\n}\n"
+  },
+  "queries": [
+    {
+      "prim": "/Data",
+      "attribute": "maximum"
+    },
+    {
+      "prim": "/Data",
+      "attribute": "minimum"
+    }
+  ]
+}

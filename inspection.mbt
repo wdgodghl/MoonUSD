@@ -149,6 +149,8 @@ pub fn inspect_bundle(bundle : Json) -> Json raise UsdError {
     )
   }
   result["queries"] = Json::array(values)
-  result["usda"] = Json::string(write_layer(stage.to_layer(root)))
+  if json_field(bundle, "export") != Some(Json::boolean(false)) {
+    result["usda"] = Json::string(write_layer(stage.to_layer(root)))
+  }
   Json::object(result)
 }

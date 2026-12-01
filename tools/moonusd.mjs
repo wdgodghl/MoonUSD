@@ -21,13 +21,15 @@ if (!commands.includes(command) || !input) {
     }
     const bundle = command.endsWith('-file') ? await loadScene(input, flags['--asset-root']) : JSON.parse(await readFile(input, 'utf8'));
     if (flags['--queries']) bundle.queries = JSON.parse(await readFile(flags['--queries'], 'utf8'));
-    const result = JSON.parse(inspectBundle(JSON.stringify(bundle)));
+    bundle.export = flatten;
+    const rawResult = inspectBundle(JSON.stringify(bundle));
+    const result = JSON.parse(rawResult);
     if (result.error) throw new Error(result.error);
     if (flatten) {
       await writeFile(output, result.usda, 'utf8');
     } else {
-      delete result.usda;
-      console.log(JSON.stringify(result, null, 2));
+      // Preserve int64 decimal tokens produced by MoonBit; do not round-trip through JS numbers.
+      console.log(rawResult);
     }
   } catch (error) {
     console.error(error.message);
