@@ -6,6 +6,8 @@ MoonUSD 是 MoonBit 原生的 USD 场景描述与组合库。我希望让 MoonBi
 
 当前 `0.1.0` 实现了一个明确限定的 USDA 与组合子集：层级场景、带类型属性、关系、稳定文本读写、有序子图层、内外部引用、引用列表编辑、时间采样及场景扁平化。核心处理全部使用 MoonBit，不需要在运行时调用 OpenUSD、Python 或 Three.js。完整支持范围见 [COMPATIBILITY.md](COMPATIBILITY.md)。
 
+本届最终交付目标为 `0.2.0`，必做功能、变体限制、对照测试和发布门槛统一记录于 [最终验收范围](ACCEPTANCE.md)。该文档描述目标，当前支持状态以兼容性文档为准。
+
 ## 获取和运行
 
 需要 Git 和 MoonBit，编译器最低版本为 **`moonc 1.0.0-rc1`**。本地验证版本为 `v1.0.0-rc1+3c0520448`。Node.js 22 用于文件命令行接口；核心库和 MoonBit 示例不依赖 Node.js。
@@ -87,7 +89,7 @@ python tools/verify_openusd.py
 
 `path.mbt`、`value.mbt`、`model.mbt` 提供场景模型；`lexer.mbt`、`parser.mbt`、`writer.mbt` 处理文本；`composition.mbt`、`references.mbt`、`time.mbt` 负责组合与采样；`inspection.mbt` 与 `api/` 提供宿主接口。`tools/moonusd.mjs` 只负责文件读写和参数处理。
 
-后续优先建设变体、更多 USD 数据类型与属性元数据、解析诊断和更大规模的对照场景，再推进 mooncakes.io 发布。USDC、USDZ、完整 LIVRPS 组合、Schema fallback、材质求值和渲染不在当前版本范围内。
+最终版本补齐受限变体、`interpolation`/`doc` 属性元数据、普通 USDA 文件入口、浮点精度规范化、诊断和对照场景，并发布到 mooncakes.io。类型集合和排除项已在验收范围中固定；USDC、USDZ、完整组合算法、Schema fallback、材质求值和渲染不纳入本届交付。
 
 ## 来源与许可证
 
