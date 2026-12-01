@@ -4,7 +4,7 @@
 
 MoonUSD 是 MoonBit 原生的 USD 场景描述与组合库。我希望让 MoonBit 工具直接读取、编辑和组合 USD 场景，为资产流水线、场景编辑器、渲染与仿真程序提供可复用的基础设施。
 
-当前 `0.1.0` 实现了一个明确限定的 USDA 与组合子集：层级场景、带类型属性、关系、稳定文本读写、有序子图层、内外部引用、引用列表编辑、时间采样及场景扁平化。核心处理全部使用 MoonBit，不需要在运行时调用 OpenUSD、Python 或 Three.js。完整支持范围见 [COMPATIBILITY.md](COMPATIBILITY.md)。
+当前 `0.1.1` 实现了一个明确限定的 USDA 与组合子集：层级场景、带类型属性、关系、稳定文本读写、有序子图层、内外部引用、引用列表编辑、时间采样及场景扁平化。核心处理全部使用 MoonBit，不需要在运行时调用 OpenUSD、Python 或 Three.js。完整支持范围见 [COMPATIBILITY.md](COMPATIBILITY.md)。
 
 本届最终交付的必做功能、变体限制、对照测试和发布门槛统一记录于 [最终验收边界](ACCEPTANCE.md)。该文档描述目标，当前支持状态以兼容性文档为准。
 
@@ -83,13 +83,13 @@ moon build --target js --release
 python tools/verify_openusd.py
 ```
 
-当前 8 组场景分别比较组合结果及导出 USDA 重新打开后的结果，参考版本固定为 `usd-core==26.11`。测试范围包含已创作属性、关系目标和指定时间查询，不代表完整 USD 一致性认证。
+当前 11 组场景分别比较组合结果及导出 USDA 重新打开后的结果，参考版本固定为 `usd-core==26.11`。测试范围包含已创作属性、关系目标和指定时间查询，不代表完整 USD 一致性认证。
 
 ## 结构和后续工作
 
 `path.mbt`、`value.mbt`、`model.mbt` 提供场景模型；`lexer.mbt`、`parser.mbt`、`writer.mbt` 处理文本；`composition.mbt`、`references.mbt`、`time.mbt` 负责组合与采样；`inspection.mbt` 与 `api/` 提供宿主接口。`tools/moonusd.mjs` 只负责文件读写和参数处理。
 
-最终版本补齐受限变体、`interpolation`/`doc` 属性元数据、普通 USDA 文件入口、浮点精度规范化、诊断和对照场景，并发布到 mooncakes.io。类型集合和排除项已在验收范围中固定；USDC、USDZ、完整组合算法、Schema fallback、材质求值和渲染不纳入本届交付。
+属性元数据和浮点精度规范化已加入实现，变更见 [CHANGELOG.md](CHANGELOG.md)。后续补齐受限变体、普通 USDA 文件入口、诊断和对照场景，并发布到 mooncakes.io。类型集合和排除项已在验收范围中固定；USDC、USDZ、完整组合算法、Schema fallback、材质求值和渲染不纳入本届交付。
 
 ## 来源与许可证
 

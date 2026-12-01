@@ -1,0 +1,7 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "scene.usda": "#usda 1.0\ndef \"A\" {\n float f = 0.1\n double d = 0.1\n float rounded = 16777217\n float[] values = [0.1, 0.2, 0.3]\n float f.timeSamples = {0: 0.1, 10: 0.3}\n point3f p = (0.1, 0.2, 0.3)\n}\n"
+  },
+  "queries": [{"prim": "/A", "attribute": "f", "time": 5}, {"prim": "/A", "attribute": "rounded"}]
+}

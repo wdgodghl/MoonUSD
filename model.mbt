@@ -16,6 +16,7 @@ pub struct Attribute {
   uniform : Bool
   samples : Array[(Double, Value)]
   mut samples_authored : Bool
+  metadata : Map[String, Value]
 }
 
 ///|
@@ -38,11 +39,12 @@ pub fn Attribute::new(
   {
     name,
     type_name,
-    default_value: value.map(v => v.copy()),
+    default_value: value.map(v => v.normalized(type_name)),
     custom,
     uniform,
     samples: [],
     samples_authored: false,
+    metadata: Map([]),
   }
 }
 
@@ -66,8 +68,7 @@ pub fn Attribute::set_default(
   self : Attribute,
   value : Value,
 ) -> Unit raise UsdError {
-  value.validate(self.type_name)
-  self.default_value = Some(value.copy())
+  self.default_value = Some(value.normalized(self.type_name))
 }
 
 ///|
@@ -76,6 +77,7 @@ pub fn Attribute::copy(self : Attribute) -> Attribute {
     ..self,
     default_value: self.default_value.map(v => v.copy()),
     samples: self.samples.map(x => (x.0, x.1.copy())),
+    metadata: self.metadata.map((_, v) => v.copy()),
   }
 }
 

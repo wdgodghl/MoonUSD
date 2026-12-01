@@ -92,13 +92,23 @@ pub fn Value::validate(self : Value, type_name : String) -> Unit raise UsdError 
     ("bool", BoolValue(_)) => true
     ("int", IntValue(n)) => n >= -2147483648L && n <= 2147483647L
     ("int64", IntValue(_)) => true
-    ("float" | "double", FloatValue(n)) => n.is_finite()
+    ("float", FloatValue(n)) =>
+      n.is_finite() && @float.Float::from_double(n).is_finite()
+    ("double", FloatValue(n)) => n.is_finite()
     ("string", StringValue(_)) => true
     ("token", TokenValue(_)) => true
     ("asset", AssetValue(_)) => true
     (_, TupleValue(values)) =>
       match tuple_width(type_name) {
-        Some(n) => values.length() == n && values.all(x => x.is_finite())
+        Some(n) =>
+          values.length() == n &&
+          values.all(x => {
+            x.is_finite() &&
+            (
+              !(type_name.has_prefix("float") || type_name.has_suffix("f")) ||
+              @float.Float::from_double(x).is_finite()
+            )
+          })
         None => false
       }
     _ => false
@@ -128,4 +138,38 @@ pub fn Value::to_json(self : Value) -> Json {
     }
     ValueBlock => Json::null()
   }
+}
+
+///|
+/// Validate and take an owned copy in the declared USD numeric precision.
+pub fn Value::normalized(
+  self : Value,
+  type_name : String,
+) -> Value raise UsdError {
+  self.validate(type_name)
+  if self is ValueBlock {
+    return ValueBlock
+  }
+  if type_name.has_suffix("[]") && self is ArrayValue(values) {
+    let inner = type_name[:type_name.length() - 2].to_owned()
+    return ArrayValue(values.map(v => v.normalized(inner)))
+  }
+  let is_float32 = type_name == "float" ||
+    type_name.has_prefix("float") ||
+    type_name.has_suffix("f")
+  fn round32(n : Double) -> Double raise UsdError {
+    let rounded = @float.Float::from_double(n).to_double()
+    if !rounded.is_finite() {
+      raise TypeMismatch("value exceeds finite binary32 range")
+    }
+    rounded
+  }
+  if is_float32 {
+    match self {
+      FloatValue(n) => return FloatValue(round32(n))
+      TupleValue(values) => return TupleValue(values.map(round32))
+      _ => ()
+    }
+  }
+  self.copy()
 }

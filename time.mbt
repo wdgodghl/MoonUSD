@@ -20,7 +20,7 @@ pub fn Attribute::set_time_sample(
   if value is ValueBlock {
     raise Unsupported("time-sample value blocks")
   }
-  value.validate(self.type_name)
+  let value = value.normalized(self.type_name)
   self.samples_authored = true
   for i in 0..<self.samples.length() {
     if self.samples[i].0 == time {
@@ -93,7 +93,7 @@ pub fn Attribute::value_at(
             lower.1,
             upper.1,
             (time - lower.0) / (upper.0 - lower.0),
-          )
+          ).normalized(self.type_name)
         },
       )
     }

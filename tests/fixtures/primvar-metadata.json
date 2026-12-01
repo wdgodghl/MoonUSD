@@ -1,0 +1,8 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "asset.usda": "#usda 1.0\n(defaultPrim = \"Asset\")\ndef Mesh \"Asset\" {\n color3f[] primvars:displayColor = [(0.1, 0.2, 0.3)] (\n  interpolation = \"constant\"\n  doc = \"base color\"\n )\n}\n",
+    "scene.usda": "#usda 1.0\ndef \"Mesh\" (references = @asset.usda@) {\n color3f[] primvars:displayColor (interpolation = \"vertex\")\n}\n"
+  },
+  "queries": [{"prim": "/Mesh", "attribute": "primvars:displayColor"}]
+}

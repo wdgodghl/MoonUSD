@@ -121,8 +121,13 @@ fn merge_prim(weak : PrimSpec, strong : PrimSpec) -> PrimSpec raise UsdError {
             "attribute type conflict at " + strong.path.text + "." + name,
           )
         }
+        let metadata = previous.metadata.map((_, v) => v.copy())
+        for key, value in attr.metadata {
+          metadata[key] = value.copy()
+        }
         {
           ..attr.copy(),
+          metadata,
           default_value: match attr.default_value {
             Some(value) => Some(value.copy())
             None => previous.default_value.map(v => v.copy())

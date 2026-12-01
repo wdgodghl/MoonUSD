@@ -10,6 +10,7 @@ pub fn Stage::to_json(self : Stage) -> Json {
       attributes[name] = Json::object(
         Map([
           ("type", Json::string(attr.type_name)),
+          ("metadata", Json::object(attr.metadata.map((_, v) => v.to_json()))),
           (
             "default",
             match attr.default_value {

@@ -191,9 +191,9 @@ fn Parser::value(
           raise self.error("duplicate dictionary key: " + key)
         }
         self.expect_symbol('=')
-        let value = self.value(Some(type_name), depth + 1)
+        let mut value = self.value(Some(type_name), depth + 1)
         if type_name != "dictionary" {
-          value.validate(type_name)
+          value = value.normalized(type_name)
         } else if !(value is DictionaryValue(_)) {
           raise self.error("expected dictionary")
         }
@@ -380,6 +380,11 @@ fn Parser::property(self : Parser, prim : PrimSpec) -> Unit raise UsdError {
       }
     }
     self.time_samples(attr)
+    if self.current().kind == Symbol('(') {
+      raise self.error(
+        "metadata must be attached to the attribute declaration, not timeSamples",
+      )
+    }
     self.symbol(';') |> ignore
     return
   }
@@ -431,7 +436,10 @@ fn Parser::property(self : Parser, prim : PrimSpec) -> Unit raise UsdError {
     }
   }
   if self.current().kind == Symbol('(') {
-    raise Unsupported("property metadata")
+    if type_name == "rel" {
+      raise Unsupported("relationship metadata")
+    }
+    self.attribute_metadata(prim.attributes[name])
   }
   self.symbol(';') |> ignore
 }

@@ -25,6 +25,9 @@ def inspect(stage, queries):
         for attr in prim.GetAuthoredAttributes():
             attributes[attr.GetName()] = {
                 "type": str(attr.GetTypeName()),
+                "metadata": {name: plain(attr.GetMetadata(key)) for name, key in
+                             (("interpolation", "interpolation"), ("doc", "documentation"))
+                             if attr.HasAuthoredMetadata(key)},
                 "default": plain(attr.Get()),
                 "timeSamples": [[t, plain(attr.Get(t))] for t in attr.GetTimeSamples()],
             }
@@ -44,8 +47,12 @@ def inspect(stage, queries):
 
 
 def equal(actual, expected, location="result"):
-    if isinstance(actual, (int, float)) and not isinstance(actual, bool):
-        assert isinstance(expected, (int, float)) and math.isclose(actual, expected, rel_tol=1e-6, abs_tol=1e-6), (location, actual, expected)
+    if isinstance(actual, bool):
+        assert isinstance(expected, bool) and actual == expected, (location, actual, expected)
+    elif isinstance(actual, int) and isinstance(expected, int) and not isinstance(expected, bool):
+        assert actual == expected, (location, actual, expected)
+    elif isinstance(actual, (int, float)):
+        assert isinstance(expected, (int, float)) and not isinstance(expected, bool) and math.isclose(actual, expected, rel_tol=1e-6, abs_tol=1e-6), (location, actual, expected)
     elif isinstance(actual, dict):
         assert actual.keys() == expected.keys(), (location, actual.keys(), expected.keys())
         for key in actual:

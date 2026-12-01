@@ -180,6 +180,7 @@ fn write_prim(
     if attr.default_value is Some(value) {
       out.write_string(" = " + write_value(value, depth + 1))
     }
+    out.write_string(write_metadata(attr.metadata, [], depth + 1))
     out.write_char('\n')
     if attr.samples_authored {
       out.write_string(indent + "    ")

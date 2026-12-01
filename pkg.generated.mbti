@@ -46,12 +46,16 @@ pub struct Attribute {
   uniform : Bool
   samples : Array[(Double, Value)]
   mut samples_authored : Bool
+  metadata : Map[String, Value]
 }
 pub fn Attribute::copy(Self) -> Self
 pub fn Attribute::default_value(Self) -> Value?
+pub fn Attribute::metadata(Self, String) -> Value?
+pub fn Attribute::metadata_names(Self) -> Array[String]
 pub fn Attribute::name(Self) -> String
 pub fn Attribute::new(String, String, value? : Value, custom? : Bool, uniform? : Bool) -> Self raise UsdError
 pub fn Attribute::set_default(Self, Value) -> Unit raise UsdError
+pub fn Attribute::set_metadata(Self, String, Value) -> Unit raise UsdError
 pub fn Attribute::set_time_sample(Self, Double, Value) -> Unit raise UsdError
 pub fn Attribute::time_samples(Self) -> Array[(Double, Value)]
 pub fn Attribute::type_name(Self) -> String
@@ -204,6 +208,7 @@ pub(all) enum Value {
   ValueBlock
 }
 pub fn Value::copy(Self) -> Self
+pub fn Value::normalized(Self, String) -> Self raise UsdError
 pub fn Value::to_json(Self) -> @json.Json
 pub fn Value::validate(Self, String) -> Unit raise UsdError
 
