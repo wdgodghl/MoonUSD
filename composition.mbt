@@ -127,6 +127,14 @@ fn merge_prim(weak : PrimSpec, strong : PrimSpec) -> PrimSpec raise UsdError {
             Some(value) => Some(value.copy())
             None => previous.default_value.map(v => v.copy())
           },
+          samples: if !attr.samples.is_empty() {
+            attr.samples.map(x => (x.0, x.1.copy()))
+          } else if attr.default_value is Some(_) {
+            []
+          } else {
+            previous.samples.map(x => (x.0, x.1.copy()))
+          },
+          samples_authored: attr.samples_authored || previous.samples_authored,
         }
       }
       None => attr.copy()

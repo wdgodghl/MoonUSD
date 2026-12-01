@@ -349,7 +349,36 @@ fn Parser::property(self : Parser, prim : PrimSpec) -> Unit raise UsdError {
     self.expect_symbol(']')
     type_name += "[]"
   }
-  let name = self.word()
+  let raw_name = self.word()
+  let is_samples = raw_name.has_suffix(".timeSamples")
+  let name = if is_samples {
+    raw_name[:raw_name.length() - 12].to_owned()
+  } else {
+    raw_name
+  }
+  if is_samples {
+    if type_name == "rel" {
+      raise Unsupported("relationship time samples")
+    }
+    let attr = match prim.attributes.get(name) {
+      Some(attr) => {
+        if attr.type_name != type_name ||
+          attr.custom != custom ||
+          attr.uniform != uniform {
+          raise self.error("inconsistent timeSamples declaration: " + name)
+        }
+        attr
+      }
+      None => {
+        let attr = Attribute::new(name, type_name, custom~, uniform~)
+        prim.set_attribute(attr)
+        prim.attributes[name]
+      }
+    }
+    self.time_samples(attr)
+    self.symbol(';') |> ignore
+    return
+  }
   if type_name == "rel" {
     if custom || uniform {
       raise Unsupported("relationship qualifiers")
@@ -375,17 +404,27 @@ fn Parser::property(self : Parser, prim : PrimSpec) -> Unit raise UsdError {
     }
     prim.set_relationship(name, targets)
   } else {
-    if prim.attributes.contains(name) {
-      raise self.error("duplicate attribute: " + name)
-    }
     let value = if self.symbol('=') {
       Some(self.value(Some(type_name), 0))
     } else {
       None
     }
-    prim.set_attribute(
-      Attribute::new(name, type_name, value?, custom~, uniform~),
-    )
+    if prim.attributes.get(name) is Some(existing) {
+      if existing.default_value is Some(_) ||
+        !existing.samples_authored ||
+        existing.type_name != type_name ||
+        existing.custom != custom ||
+        existing.uniform != uniform {
+        raise self.error("duplicate or inconsistent attribute: " + name)
+      }
+      if value is Some(value) {
+        existing.set_default(value)
+      }
+    } else {
+      prim.set_attribute(
+        Attribute::new(name, type_name, value?, custom~, uniform~),
+      )
+    }
   }
   if self.current().kind == Symbol('(') {
     raise Unsupported("property metadata")

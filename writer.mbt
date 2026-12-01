@@ -181,6 +181,27 @@ fn write_prim(
       out.write_string(" = " + write_value(value, depth + 1))
     }
     out.write_char('\n')
+    if attr.samples_authored {
+      out.write_string(indent + "    ")
+      if attr.custom {
+        out.write_string("custom ")
+      }
+      if attr.uniform {
+        out.write_string("uniform ")
+      }
+      out.write_string(attr.type_name + " " + name + ".timeSamples = {\n")
+      for sample in attr.samples {
+        out.write_string(
+          indent +
+          "        " +
+          sample.0.to_string() +
+          ": " +
+          write_value(sample.1, depth + 2) +
+          ",\n",
+        )
+      }
+      out.write_string(indent + "    }\n")
+    }
   }
   for name in prim.relationship_names() {
     let targets = prim.relationships[name]

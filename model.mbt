@@ -14,6 +14,8 @@ pub struct Attribute {
   mut default_value : Value?
   custom : Bool
   uniform : Bool
+  samples : Array[(Double, Value)]
+  mut samples_authored : Bool
 }
 
 ///|
@@ -33,7 +35,15 @@ pub fn Attribute::new(
   if value is Some(v) {
     v.validate(type_name)
   }
-  { name, type_name, default_value: value.map(v => v.copy()), custom, uniform, }
+  {
+    name,
+    type_name,
+    default_value: value.map(v => v.copy()),
+    custom,
+    uniform,
+    samples: [],
+    samples_authored: false,
+  }
 }
 
 ///|
@@ -62,7 +72,11 @@ pub fn Attribute::set_default(
 
 ///|
 pub fn Attribute::copy(self : Attribute) -> Attribute {
-  { ..self, default_value: self.default_value.map(v => v.copy()), }
+  {
+    ..self,
+    default_value: self.default_value.map(v => v.copy()),
+    samples: self.samples.map(x => (x.0, x.1.copy())),
+  }
 }
 
 ///|

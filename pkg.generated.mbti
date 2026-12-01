@@ -40,13 +40,24 @@ pub struct Attribute {
   mut default_value : Value?
   custom : Bool
   uniform : Bool
+  samples : Array[(Double, Value)]
+  mut samples_authored : Bool
 }
 pub fn Attribute::copy(Self) -> Self
 pub fn Attribute::default_value(Self) -> Value?
 pub fn Attribute::name(Self) -> String
 pub fn Attribute::new(String, String, value? : Value, custom? : Bool, uniform? : Bool) -> Self raise UsdError
 pub fn Attribute::set_default(Self, Value) -> Unit raise UsdError
+pub fn Attribute::set_time_sample(Self, Double, Value) -> Unit raise UsdError
+pub fn Attribute::time_samples(Self) -> Array[(Double, Value)]
 pub fn Attribute::type_name(Self) -> String
+pub fn Attribute::value_at(Self, Double, interpolation? : Interpolation) -> Value? raise UsdError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Interpolation {
+  Linear
+  Held
+}
 
 #derive(Eq, @debug.Debug)
 pub struct Layer {
@@ -160,6 +171,7 @@ pub fn Stage::metadata(Self, String) -> Value?
 pub fn Stage::prim(Self, String) -> PrimSpec?
 pub fn Stage::prim_paths(Self) -> Array[String]
 pub fn Stage::to_layer(Self, String) -> Layer raise UsdError
+pub fn Stage::value_at(Self, String, String, Double, interpolation? : Interpolation) -> Value? raise UsdError
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TokenKind {
