@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn valid_property_name(String) -> Bool
+
 pub fn version() -> String
 
 // Errors
@@ -20,6 +22,19 @@ pub(all) suberror UsdError {
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct PrimPath {
+  text : String
+}
+pub fn PrimPath::child(Self, String) -> Self raise UsdError
+pub fn PrimPath::contains(Self, Self) -> Bool
+pub fn PrimPath::is_root(Self) -> Bool
+pub fn PrimPath::name(Self) -> String
+pub fn PrimPath::parent(Self) -> Self?
+pub fn PrimPath::parse(String) -> Self raise UsdError
+pub fn PrimPath::replace_prefix(Self, Self, Self) -> Self raise UsdError
+pub fn PrimPath::root() -> Self
+pub fn PrimPath::to_string(Self) -> String
 
 // Type aliases
 
