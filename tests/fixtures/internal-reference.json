@@ -1,0 +1,7 @@
+{
+  "root": "root.usda",
+  "layers": {
+    "root.usda": "#usda 1.0\ndef \"Asset\"\n{\n def \"Child\" {\n  int x = 1\n  rel self = </Asset/Child.x>\n }\n}\ndef \"Other\" {\n int x = 2\n}\ndef \"Copy\" (references = </Asset>)\n{\n over \"Child\" (references = </Other>) {\n  int x = 3\n }\n}\n"
+  },
+  "queries": [{"prim": "/Copy/Child", "attribute": "x"}]
+}

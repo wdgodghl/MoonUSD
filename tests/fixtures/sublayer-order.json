@@ -1,0 +1,9 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "base.usda": "#usda 1.0\ndef Cube \"Box\" {\n double size = 1\n custom token purposeLabel = \"render\"\n}\n",
+    "look.usda": "#usda 1.0\nover \"Box\" {\n double size = 2\n}\n",
+    "scene.usda": "#usda 1.0\n(subLayers = [@look.usda@, @base.usda@])\nover \"Box\" {\n custom double weight = 3\n}\n"
+  },
+  "queries": [{"prim": "/Box", "attribute": "size"}, {"prim": "/Box", "attribute": "purposeLabel"}]
+}

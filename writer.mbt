@@ -78,7 +78,7 @@ fn write_value(value : Value, depth : Int32) -> String raise UsdError {
       "[" + xs.map(x => write_value(x, depth + 1)).join(", ") + "]"
     DictionaryValue(xs) => {
       let keys = xs.keys().to_array()
-      keys.sort()
+      keys.sort_by(String::lexical_compare)
       let out = StringBuilder()
       out.write_string("{\n")
       for key in keys {
@@ -111,7 +111,7 @@ fn write_metadata(
     return ""
   }
   let keys = metadata.keys().to_array()
-  keys.sort()
+  keys.sort_by(String::lexical_compare)
   let out = StringBuilder()
   let indent = String::make(depth * 4, ' ')
   out.write_string(" (\n")

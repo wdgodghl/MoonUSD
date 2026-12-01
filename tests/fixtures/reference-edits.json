@@ -1,0 +1,10 @@
+{
+  "root": "root.usda",
+  "layers": {
+    "assets/a.usda": "#usda 1.0\ndef \"A\" {\n int x = 1\n int a = 1\n}\n",
+    "assets/b.usda": "#usda 1.0\ndef \"B\" {\n int x = 2\n int b = 2\n}\n",
+    "layers/base.usda": "#usda 1.0\ndef \"Box\" (references = [@../assets/a.usda@</A>, @../assets/b.usda@</B>]) {}\n",
+    "root.usda": "#usda 1.0\n(subLayers = [@layers/base.usda@])\nover \"Box\" (delete references = @assets/a.usda@</A>) {}\n"
+  },
+  "queries": [{"prim": "/Box", "attribute": "x"}, {"prim": "/Box", "attribute": "a"}]
+}

@@ -1,0 +1,9 @@
+{
+  "root": "root.usda",
+  "layers": {
+    "a.usda": "#usda 1.0\ndef \"Asset\" {\n int x = 1\n}\n",
+    "b.usda": "#usda 1.0\ndef \"Asset\" {\n int x = 2\n int b = 2\n}\n",
+    "root.usda": "#usda 1.0\ndef \"Box\" (prepend references = [@a.usda@</Asset>, @b.usda@</Asset>]) {}\n"
+  },
+  "queries": [{"prim": "/Box", "attribute": "x"}, {"prim": "/Box", "attribute": "b"}]
+}

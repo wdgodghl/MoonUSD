@@ -138,7 +138,7 @@ pub fn PrimSpec::attribute(self : PrimSpec, name : String) -> Attribute? {
 ///|
 pub fn PrimSpec::attribute_names(self : PrimSpec) -> Array[String] {
   let names = self.attributes.keys().to_array()
-  names.sort()
+  names.sort_by(String::lexical_compare)
   names
 }
 
@@ -199,7 +199,7 @@ pub fn PrimSpec::relationship(self : PrimSpec, name : String) -> Array[String]? 
 ///|
 pub fn PrimSpec::relationship_names(self : PrimSpec) -> Array[String] {
   let names = self.relationships.keys().to_array()
-  names.sort()
+  names.sort_by(String::lexical_compare)
   names
 }
 
@@ -270,7 +270,7 @@ pub fn Layer::prim(self : Layer, path : String) -> PrimSpec? {
 ///|
 pub fn Layer::prim_paths(self : Layer) -> Array[String] {
   let paths = self.prims.keys().to_array()
-  paths.sort()
+  paths.sort_by(String::lexical_compare)
   paths
 }
 

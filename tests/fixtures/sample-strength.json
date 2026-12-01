@@ -1,0 +1,15 @@
+{
+  "root": "strong.usda",
+  "layers": {
+    "weak.usda": "#usda 1.0\ndef \"A\" {\n double x = 8\n double x.timeSamples = { 0: 0, 10: 10 }\n double y.timeSamples = { 0: 0, 10: 10 }\n double z = 1\n}\n",
+    "strong.usda": "#usda 1.0\n(subLayers = [@weak.usda@])\nover \"A\" {\n double x.timeSamples = { 2: 20, 8: 80 }\n double y = 3\n double z = None\n}\n"
+  },
+  "queries": [
+    {"prim": "/A", "attribute": "x"},
+    {"prim": "/A", "attribute": "x", "time": 0},
+    {"prim": "/A", "attribute": "x", "time": 5},
+    {"prim": "/A", "attribute": "x", "time": 12},
+    {"prim": "/A", "attribute": "y", "time": 5},
+    {"prim": "/A", "attribute": "z"}
+  ]
+}
