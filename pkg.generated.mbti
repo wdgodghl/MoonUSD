@@ -3,9 +3,12 @@ package "wdgodghl/moonusd"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
+pub fn supported_type(String) -> Bool
+
 pub fn valid_property_name(String) -> Bool
 
 pub fn version() -> String
@@ -35,6 +38,24 @@ pub fn PrimPath::parse(String) -> Self raise UsdError
 pub fn PrimPath::replace_prefix(Self, Self, Self) -> Self raise UsdError
 pub fn PrimPath::root() -> Self
 pub fn PrimPath::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Value {
+  BoolValue(Bool)
+  IntValue(Int64)
+  FloatValue(Double)
+  StringValue(String)
+  TokenValue(String)
+  AssetValue(String)
+  PathValue(String)
+  TupleValue(Array[Double])
+  ArrayValue(Array[Value])
+  DictionaryValue(Map[String, Value])
+  ValueBlock
+}
+pub fn Value::copy(Self) -> Self
+pub fn Value::to_json(Self) -> @json.Json
+pub fn Value::validate(Self, String) -> Unit raise UsdError
 
 // Type aliases
 
