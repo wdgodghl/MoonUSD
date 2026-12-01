@@ -47,12 +47,24 @@ pub fn Stage::to_json(self : Stage) -> Json {
             },
           ),
           ("attributes", Json::object(attributes)),
+          (
+            "metadata",
+            Json::object(prim.metadata.map((_, value) => value.to_json())),
+          ),
           ("relationships", Json::object(relationships)),
         ]),
       ),
     )
   }
-  Json::object(Map([("prims", Json::array(prims))]))
+  Json::object(
+    Map([
+      ("prims", Json::array(prims)),
+      (
+        "metadata",
+        Json::object(self.layer.metadata.map((_, value) => value.to_json())),
+      ),
+    ]),
+  )
 }
 
 ///|

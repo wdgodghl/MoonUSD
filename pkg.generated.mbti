@@ -32,6 +32,7 @@ pub(all) suberror UsdError {
   CompositionError(String)
   LimitExceeded(String)
   TypeMismatch(String)
+  LayerError(String, UsdError)
 }
 pub fn UsdError::to_string(Self) -> String
 pub impl Show for UsdError
@@ -78,6 +79,7 @@ pub fn Layer::add_prim(Self, PrimSpec) -> Unit
 pub fn Layer::add_sublayer(Self, String) -> Unit raise UsdError
 pub fn Layer::copy(Self) -> Self
 pub fn Layer::define_prim(Self, String, type_name? : String) -> PrimSpec raise UsdError
+pub fn Layer::dependencies(Self) -> Array[String]
 pub fn Layer::identifier(Self) -> String
 pub fn Layer::metadata(Self, String) -> Value?
 pub fn Layer::new(String) -> Self raise UsdError

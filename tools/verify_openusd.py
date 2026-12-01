@@ -15,6 +15,8 @@ def plain(value):
         return value
     if isinstance(value, Sdf.AssetPath):
         return value.path
+    if isinstance(value, dict):
+        return {key: plain(item) for key, item in value.items()}
     return [plain(item) for item in value]
 
 
@@ -34,6 +36,10 @@ def inspect(stage, queries):
         prims.append({
             "path": str(prim.GetPath()), "type": prim.GetTypeName(),
             "attributes": attributes,
+            "metadata": {name: plain(prim.GetMetadata(key)) for name, key in
+                         (("doc", "documentation"), ("kind", "kind"), ("customData", "customData"),
+                          ("active", "active"), ("hidden", "hidden"), ("instanceable", "instanceable"))
+                         if prim.HasAuthoredMetadata(key)},
             "relationships": {rel.GetName(): [str(t) for t in rel.GetTargets()]
                               for rel in prim.GetAuthoredRelationships()},
         })
@@ -43,7 +49,14 @@ def inspect(stage, queries):
                                    else Usd.InterpolationTypeLinear)
         attr = stage.GetPrimAtPath(query["prim"]).GetAttribute(query["attribute"])
         values.append(plain(attr.Get(query["time"]) if "time" in query else attr.Get()))
-    return {"prims": sorted(prims, key=lambda p: p["path"]), "queries": values}
+    root = stage.GetRootLayer().pseudoRoot
+    metadata = {name: plain(root.GetInfo(key)) for name, key in
+                (("doc", "documentation"), ("defaultPrim", "defaultPrim"), ("upAxis", "upAxis"),
+                 ("customLayerData", "customLayerData"), ("metersPerUnit", "metersPerUnit"),
+                 ("startTimeCode", "startTimeCode"), ("endTimeCode", "endTimeCode"),
+                 ("timeCodesPerSecond", "timeCodesPerSecond"), ("framesPerSecond", "framesPerSecond"))
+                if root.HasInfo(key)}
+    return {"prims": sorted(prims, key=lambda p: p["path"]), "metadata": metadata, "queries": values}
 
 
 def equal(actual, expected, location="result"):

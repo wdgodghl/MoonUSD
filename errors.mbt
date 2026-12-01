@@ -8,6 +8,7 @@ pub(all) suberror UsdError {
   CompositionError(String)
   LimitExceeded(String)
   TypeMismatch(String)
+  LayerError(String, UsdError)
 }
 
 ///|

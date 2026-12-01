@@ -1,17 +1,30 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from 'node:fs/promises';
 import { inspectBundle } from '../_build/js/release/build/api/api.js';
+import { loadScene } from './file-host.mjs';
 
-const [command, bundleFile, outputFile] = process.argv.slice(2);
-if (!['inspect', 'flatten'].includes(command) || !bundleFile || (command === 'flatten' && !outputFile)) {
-  console.error('Usage: node tools/moonusd.mjs inspect bundle.json\n       node tools/moonusd.mjs flatten bundle.json output.usda');
+const [command, input, ...args] = process.argv.slice(2);
+const commands = ['inspect', 'flatten', 'inspect-file', 'flatten-file'];
+if (!commands.includes(command) || !input) {
+  console.error('Usage: node tools/moonusd.mjs inspect bundle.json\n       node tools/moonusd.mjs flatten bundle.json output.usda\n       node tools/moonusd.mjs inspect-file root.usda --asset-root directory [--queries queries.json]\n       node tools/moonusd.mjs flatten-file root.usda output.usda --asset-root directory');
   process.exitCode = 2;
 } else {
   try {
-    const result = JSON.parse(inspectBundle(await readFile(bundleFile, 'utf8')));
+    const flatten = command.startsWith('flatten');
+    const output = flatten ? args.shift() : null;
+    if (flatten && (!output || output.startsWith('--'))) throw new Error('output path required');
+    const flags = {};
+    while (args.length) {
+      const key = args.shift();
+      if (!['--asset-root', '--queries'].includes(key) || !args.length || Object.hasOwn(flags, key)) throw new Error(`invalid option: ${key}`);
+      flags[key] = args.shift();
+    }
+    const bundle = command.endsWith('-file') ? await loadScene(input, flags['--asset-root']) : JSON.parse(await readFile(input, 'utf8'));
+    if (flags['--queries']) bundle.queries = JSON.parse(await readFile(flags['--queries'], 'utf8'));
+    const result = JSON.parse(inspectBundle(JSON.stringify(bundle)));
     if (result.error) throw new Error(result.error);
-    if (command === 'flatten') {
-      await writeFile(outputFile, result.usda, 'utf8');
+    if (flatten) {
+      await writeFile(output, result.usda, 'utf8');
     } else {
       delete result.usda;
       console.log(JSON.stringify(result, null, 2));

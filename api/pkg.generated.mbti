@@ -4,6 +4,8 @@ package "wdgodghl/moonusd/api"
 // Values
 pub fn inspect_bundle(String) -> String
 
+pub fn layer_dependencies(String, String) -> String
+
 // Errors
 
 // Types and methods

@@ -477,7 +477,7 @@ fn Parser::property(self : Parser, prim : PrimSpec) -> Unit raise UsdError {
 
 ///|
 /// Parse the documented USDA profile. Unsupported syntax is never silently skipped.
-pub fn parse_layer(
+fn parse_layer_impl(
   identifier : String,
   source : String,
   max_depth~ : Int32 = 128,
@@ -499,4 +499,16 @@ pub fn parse_layer(
     parser.prim(layer, PrimPath::root(), 1)
   }
   layer
+}
+
+///|
+pub fn parse_layer(
+  identifier : String,
+  source : String,
+  max_depth~ : Int32 = 128,
+  max_prims~ : Int32 = 100000,
+) -> Layer raise UsdError {
+  parse_layer_impl(identifier, source, max_depth~, max_prims~) catch {
+    error => raise LayerError(identifier, error)
+  }
 }
