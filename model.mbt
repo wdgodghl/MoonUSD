@@ -208,8 +208,8 @@ pub fn PrimSpec::set_metadata(
   self : PrimSpec,
   name : String,
   value : Value,
-) -> Unit {
-  self.metadata[name] = value.copy()
+) -> Unit raise UsdError {
+  self.metadata[name] = metadata_value(name, value, false)
 }
 
 ///|
@@ -306,8 +306,12 @@ pub fn Layer::define_prim(
 }
 
 ///|
-pub fn Layer::set_metadata(self : Layer, name : String, value : Value) -> Unit {
-  self.metadata[name] = value.copy()
+pub fn Layer::set_metadata(
+  self : Layer,
+  name : String,
+  value : Value,
+) -> Unit raise UsdError {
+  self.metadata[name] = metadata_value(name, value, true)
 }
 
 ///|

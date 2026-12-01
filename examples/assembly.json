@@ -1,0 +1,9 @@
+{
+  "root": "scenes/main.usda",
+  "layers": {
+    "assets/box.usda": "#usda 1.0\n(defaultPrim = \"Asset\")\ndef Xform \"Asset\"\n{\n    def Cube \"Mesh\"\n    {\n        double size = 2\n        rel owner = </Asset>\n    }\n}\n",
+    "scenes/base.usda": "#usda 1.0\ndef Xform \"World\"\n{\n    def \"Box\" (prepend references = @../assets/box.usda@) {}\n}\n",
+    "scenes/main.usda": "#usda 1.0\n(defaultPrim = \"World\"\n subLayers = [@base.usda@])\nover \"World\"\n{\n    over \"Box\"\n    {\n        over \"Mesh\"\n        {\n            double size = 4\n        }\n    }\n}\n"
+  },
+  "queries": [{"prim": "/World/Box/Mesh", "attribute": "size"}]
+}

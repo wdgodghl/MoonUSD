@@ -1,5 +1,9 @@
 ///|
 test "scalar value types and signed integer bounds" {
+  assert_eq(
+    @moonusd.IntValue(9223372036854775807L).to_json().stringify(),
+    "9223372036854775807",
+  )
   @moonusd.BoolValue(true).validate("bool")
   @moonusd.IntValue(9223372036854775807L).validate("int64")
   @moonusd.IntValue(-2147483648L).validate("int")

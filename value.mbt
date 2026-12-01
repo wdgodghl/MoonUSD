@@ -113,7 +113,7 @@ pub fn Value::validate(self : Value, type_name : String) -> Unit raise UsdError 
 pub fn Value::to_json(self : Value) -> Json {
   match self {
     BoolValue(x) => Json::boolean(x)
-    IntValue(x) => @json.to_json(x)
+    IntValue(x) => Json::number(x.to_double(), repr=x.to_string())
     FloatValue(x) => Json::number(x)
     StringValue(x) | TokenValue(x) | AssetValue(x) | PathValue(x) =>
       Json::string(x)

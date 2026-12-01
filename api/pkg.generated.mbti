@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wdgodghl/moonusd/api"
+
+// Values
+pub fn inspect_bundle(String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

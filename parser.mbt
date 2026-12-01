@@ -178,7 +178,11 @@ fn Parser::value(
       self.index += 1
       let values = Map([])
       while !self.symbol('}') {
-        let type_name = self.word()
+        let mut type_name = self.word()
+        if self.symbol('[') {
+          self.expect_symbol(']')
+          type_name += "[]"
+        }
         let key = match self.current().kind {
           Quoted(_) => self.quoted()
           _ => self.word()

@@ -1,0 +1,7 @@
+{
+  "root": "mesh.usda",
+  "layers": {
+    "mesh.usda": "#usda 1.0\n(defaultPrim = \"Triangle\"\n upAxis = \"Y\"\n metersPerUnit = 1.0)\ndef Mesh \"Triangle\"\n{\n    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]\n    int[] faceVertexCounts = [3]\n    int[] faceVertexIndices = [0, 1, 2]\n    uniform token subdivisionScheme = \"none\"\n    color3f[] primvars:displayColor = [(0.25, 0.5, 1)]\n}\n"
+  },
+  "queries": [{"prim": "/Triangle", "attribute": "points"}]
+}
