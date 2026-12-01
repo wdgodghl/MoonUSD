@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "wdgodghl/moonusd"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn version() -> String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror UsdError {
+  InvalidPath(String)
+  ParseError(Int32, Int32, String)
+  Unsupported(String)
+  CompositionError(String)
+  LimitExceeded(String)
+  TypeMismatch(String)
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits
