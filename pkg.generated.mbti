@@ -9,6 +9,8 @@ import {
 // Values
 pub fn supported_type(String) -> Bool
 
+pub fn tokenize(String, max_tokens? : Int32, max_source_units? : Int32) -> Array[LexToken] raise UsdError
+
 pub fn valid_property_name(String) -> Bool
 
 pub fn version() -> String
@@ -58,6 +60,16 @@ pub fn Layer::set_metadata(Self, String, Value) -> Unit
 pub fn Layer::sublayers(Self) -> Array[String]
 
 #derive(Eq, @debug.Debug)
+pub struct LexToken {
+  kind : TokenKind
+  line : Int32
+  column : Int32
+}
+pub fn LexToken::column(Self) -> Int32
+pub fn LexToken::kind(Self) -> TokenKind
+pub fn LexToken::line(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
 pub struct PrimPath {
   text : String
 }
@@ -99,6 +111,17 @@ pub(all) enum Specifier {
   Def
   Over
   Class
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TokenKind {
+  Word(String)
+  Quoted(String)
+  AssetToken(String)
+  PathToken(String)
+  NumberToken(String)
+  Symbol(Char)
+  End
 }
 
 #derive(Eq, @debug.Debug)
