@@ -1,0 +1,35 @@
+# Compatibility profile: 0.1.0
+
+MoonUSD provides a bounded, independently implemented USD scene-data profile. Its Stage is a composed snapshot of supported authored data; it does not synthesize schema properties or evaluate geometry, transforms, materials, physics, or rendering.
+
+## Supported
+
+- Absolute prim paths with portable ASCII identifiers; colon-namespaced property names; `def`, `over`, and `class` specs and nested prims.
+- Attribute declarations, defaults, whole-value blocks, `custom` and `uniform`; `bool`, `int`, `int64`, `float`, `double`, `string`, `token`, `asset` and their one-dimensional arrays.
+- Two-, three-, and four-component float/double tuples and the aliases listed by `tuple_width` in `value.mbt` (including point, normal, vector, color and texture coordinates).
+- Explicit relationships to absolute prim/property paths, including empty target lists. Reference targets must remain inside the imported subtree.
+- Root metadata: `defaultPrim`, `upAxis`, `doc`, `customLayerData`, `metersPerUnit`, start/end time, time codes per second and frames per second. Prim metadata: `active`, `hidden`, `instanceable`, `kind`, `doc`, `customData`.
+- USDA header, comments, quoted strings and common escapes, asset/path literals, finite numeric values, tuples, arrays and typed dictionary entries. Metadata dictionaries use canonical inferred entry types on export rather than preserving original entry type spelling.
+- Strong root opinions over an ordered sublayer stack; the first sublayer is strongest. Dictionary metadata merges by key. Layer metadata comes from the layer-stack root. Conflicting property kinds or attribute types fail explicitly.
+- Internal and external references, an explicit target or external `defaultPrim`, relative asset anchoring at the authoring layer, explicit/prepend/append/delete reference opinions, reference ordering, and relationship path remapping.
+- Reference imports are weaker than local opinions, including local descendant opinions. This covers the tested local/reference profile, rather than the complete LIVRPS composition algorithm.
+- Sorted finite time samples; linear interpolation for floating scalars, tuples and equally sized arrays; held interpolation for discrete values, mismatched array lengths or explicit Held mode; endpoint clamping. Stronger sample maps replace weaker sample maps, while stronger defaults suppress weaker samples.
+- Deterministic lexical property/path ordering and USDA export of authored layers or a flattened Stage. Exporting an authored layer retains its reference list opinions.
+
+`float`-family values use MoonBit Double storage; no automatic binary32 quantization is applied. Integer bounds are validated. Stage inspection reports authored values, so a property without an authored default is JSON null even if a complete OpenUSD schema would provide a fallback.
+
+## Explicit boundaries
+
+The parser rejects unsupported constructs instead of discarding them. The current profile excludes variants, payloads, inherits, specializes, relocates, reference/sublayer time offsets, relationship list edits, relative relationship paths, connections, property metadata, Unicode identifiers, triple-delimited strings/assets, half/matrix/quaternion values, and time-sample value blocks.
+
+Activation and instancing metadata can be read and written, but composition rejects `active = false` and `instanceable = true`. Missing dependencies, missing reference targets, cycles and conflicting types are errors. These strict errors differ from OpenUSD's warning-and-recovery behavior for some invalid scenes.
+
+The resolver uses logical forward-slash identifiers supplied through `LayerStore`. It does not access a filesystem or network; schemes, drive letters, query/fragment identifiers, and paths escaping the store root are rejected. Asset-valued attributes retain their authored strings; there is no texture/resource resolution service.
+
+USDC binary crates, USDZ packaging, plugins, schema fallback, scene instances and instance proxies are not implemented. Flattening covers the profile above, not arbitrary production USD scenes.
+
+## Bounds and tests
+
+Default tokenization limits are 2,000,000 UTF-16 source units and 200,000 tokens per layer. Parser/composition defaults are depth 128 and 100,000 composed prims, with a maximum configurable depth of 512. Writer nesting is bounded at 128; JSON bundles accept up to 1,024 layers. These are defensive limits, not performance guarantees. Programmatic model authors should supply acyclic value containers.
+
+`tools/verify_openusd.py` uses the separately installed `usd-core==26.11` reference and locally authored fixtures. It compares authored properties, relationship targets and query results, then reopens MoonUSD's flattened USDA with OpenUSD and repeats the comparison. Eight fixtures exercise sublayers, relative external references, defaultPrim, internal references, list edits, reference strength, typed mesh data and animation sampling. Floating comparisons use a 1e-6 tolerance. The suite is a regression baseline, not a full specification test suite or performance benchmark.
