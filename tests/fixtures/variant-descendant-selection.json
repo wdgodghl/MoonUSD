@@ -1,0 +1,8 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "asset.usda": "#usda 1.0\ndef \"Asset\" {\n def \"Child\" (prepend variantSets = \"lod\"\n variants = { string lod = \"high\" }) {\n variantSet \"lod\" = {\n \"high\" { int x = 2\n }\n \"low\" { int x = 1\n }\n }\n }\n}\n",
+    "scene.usda": "#usda 1.0\ndef \"Scene\" (references = @asset.usda@</Asset>) {\n over \"Child\" (variants = { string lod = \"low\" }) {}\n}\n"
+  },
+  "queries": [{"prim": "/Scene/Child", "attribute": "x"}]
+}

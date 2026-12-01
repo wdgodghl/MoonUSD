@@ -195,6 +195,8 @@ fn expand_subtree(
   max_prims : Int32,
   selections~ : Map[String, (String, String)] = Map([]),
   children~ : Map[String, Array[String]] = Map([]),
+  catalog~ : Map[String, PrimSpec] = Map([]),
+  fallbacks~ : Map[String, PrimSpec] = Map([]),
 ) -> Layer raise UsdError {
   let key = source.identifier + "#" + root.text
   if chain.contains(key) {
@@ -205,6 +207,7 @@ fn expand_subtree(
   }
   let next = chain + [key]
   let result = Layer::new(source.identifier)
+  let fallbacks = fallbacks.map((_, prim) => prim)
   let mut effective = source
   let mut expanded_variant = false
   if !root.is_root() {
@@ -271,15 +274,31 @@ fn expand_subtree(
       }
       merge_layer_prims(result, mapped, max_prims)
     }
+    if fallbacks.get(root.text) is Some(opinion) {
+      result.prims[root.text] = match result.prims.get(root.text) {
+        Some(weak) => merge_prim(weak, opinion)
+        None => opinion.copy()
+      }
+    }
     if choice is Some(choice) && choice != "" {
       if authored.variants.get(choice) is Some(patch) {
         merge_layer_prims(result, patch, max_prims)
-        effective = Layer::new(source.identifier)
+        effective = source.copy()
         expanded_variant = true
-        merge_layer_prims(effective, patch, max_prims)
-        merge_layer_prims(effective, source, max_prims)
+        for path, opinion in patch.prims {
+          if !effective.prims.contains(path) {
+            effective.add_prim(PrimSpec::new(path, Over))
+          }
+          fallbacks[path] = match fallbacks.get(path) {
+            Some(weak) => merge_prim(weak, opinion)
+            None => opinion.copy()
+          }
+        }
       } else if authored.variant_set is Some(set) {
-        let available = result.prims.get(root.text)
+        let available = match result.prims.get(root.text) {
+          Some(prim) => Some(prim)
+          None => catalog.get(root.text)
+        }
         if !(available is Some(p) &&
           p.variant_set == Some(set) &&
           p.variants.contains(choice)) {
@@ -297,6 +316,12 @@ fn expand_subtree(
     result.prims[root.text] = match result.prims.get(root.text) {
       Some(weak) => merge_prim(weak, authored)
       None => authored
+    }
+  }
+  let catalog = catalog.map((_, prim) => prim)
+  for path, prim in result.prims {
+    if prim.variant_set is Some(_) {
+      catalog[path] = prim
     }
   }
   let children = if children.is_empty() || expanded_variant {
@@ -317,6 +342,8 @@ fn expand_subtree(
         max_prims,
         selections~,
         children~,
+        catalog~,
+        fallbacks~,
       )
       merge_layer_prims(result, child, max_prims)
     }

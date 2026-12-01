@@ -100,3 +100,36 @@ test "public variant authoring takes owned snapshots and selection can recompose
     Some(@moonusd.IntValue(2L)),
   )
 }
+
+///|
+test "reference descendant selections use imported option catalogs" {
+  let store = @moonusd.LayerStore::new()
+  store.add(
+    @moonusd.parse_layer(
+      "asset", "#usda 1.0\ndef \"Asset\" { def \"Child\" (variants = { string lod = \"high\" }) { variantSet \"lod\" = { \"high\" { int x = 2 } \"low\" { int x = 1 } } } }",
+    ),
+  )
+  store.add(
+    @moonusd.parse_layer(
+      "scene", "#usda 1.0\ndef \"Scene\" (references = @asset@</Asset>) { over \"Child\" (variants = { string lod = \"low\" }) {} }",
+    ),
+  )
+  assert_eq(
+    @moonusd.compose(store, "scene").attribute_value("/Scene/Child", "x"),
+    Some(@moonusd.IntValue(1L)),
+  )
+}
+
+///|
+test "direct child variants override ancestral variant opinions" {
+  let store = @moonusd.LayerStore::new()
+  store.add(
+    @moonusd.parse_layer(
+      "scene", "#usda 1.0\ndef \"A\" (variants = { string lod = \"high\" }) { variantSet \"lod\" = { \"high\" { over \"B\" { int x = 1 } } } def \"B\" (variants = { string shade = \"chosen\" }) { variantSet \"shade\" = { \"chosen\" { int x = 2 } } } }",
+    ),
+  )
+  assert_eq(
+    @moonusd.compose(store, "scene").attribute_value("/A/B", "x"),
+    Some(@moonusd.IntValue(2L)),
+  )
+}
