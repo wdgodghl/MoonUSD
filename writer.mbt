@@ -105,8 +105,9 @@ fn write_metadata(
   metadata : Map[String, Value],
   sublayers : Array[String],
   depth : Int32,
+  extra~ : Array[(String, String)] = [],
 ) -> String raise UsdError {
-  if metadata.is_empty() && sublayers.is_empty() {
+  if metadata.is_empty() && sublayers.is_empty() && extra.is_empty() {
     return ""
   }
   let keys = metadata.keys().to_array()
@@ -114,6 +115,9 @@ fn write_metadata(
   let out = StringBuilder()
   let indent = String::make(depth * 4, ' ')
   out.write_string(" (\n")
+  for entry in extra {
+    out.write_string(indent + "    " + entry.0 + " = " + entry.1 + "\n")
+  }
   for key in keys {
     out.write_string(
       indent +
@@ -158,7 +162,7 @@ fn write_prim(
   }
   out.write_string(
     quote_usda(prim.path.name()) +
-    write_metadata(prim.metadata, [], depth) +
+    write_metadata(prim.metadata, [], depth, extra=reference_metadata(prim)) +
     "\n" +
     indent +
     "{\n",

@@ -212,13 +212,41 @@ fn Parser::metadata(
     return
   }
   let seen = Map([])
+  let mut explicit : Array[Reference]? = None
+  let mut prepended = []
+  let mut appended = []
+  let mut deleted = []
+  let mut has_references = false
   while !self.symbol(')') {
-    let key = self.word()
-    if seen.contains(key) {
+    let first = self.word()
+    let mode = if first == "prepend" || first == "append" || first == "delete" {
+      first
+    } else {
+      ""
+    }
+    let key = if mode != "" { self.word() } else { first }
+    let opinion_key = mode + ":" + key
+    if seen.contains(opinion_key) {
       raise self.error("duplicate metadata: " + key)
     }
-    seen[key] = true
+    seen[opinion_key] = true
     self.expect_symbol('=')
+    if key == "references" && prim is Some(_) {
+      let items = self.reference_list()
+      match mode {
+        "prepend" => prepended = items
+        "append" => appended = items
+        "delete" => deleted = items
+        _ => explicit = Some(items)
+      }
+      has_references = true
+      self.symbol(';') |> ignore
+      self.symbol(',') |> ignore
+      continue
+    }
+    if mode != "" {
+      raise Unsupported("list edit: " + key)
+    }
     let value = self.value(None, 0)
     if layer is Some(layer) {
       match key {
@@ -258,6 +286,11 @@ fn Parser::metadata(
     }
     self.symbol(';') |> ignore
     self.symbol(',') |> ignore
+  }
+  if has_references && prim is Some(prim) {
+    prim.set_references(
+      ReferenceListOp::new(explicit?, prepended~, appended~, deleted~),
+    )
   }
 }
 
@@ -337,6 +370,8 @@ fn Parser::property(self : Parser, prim : PrimSpec) -> Unit raise UsdError {
           }
         _ => raise self.error("relationship requires a path or path array")
       }
+    } else {
+      raise Unsupported("relationship declarations without target opinions")
     }
     prim.set_relationship(name, targets)
   } else {

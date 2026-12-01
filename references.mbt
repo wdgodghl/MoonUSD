@@ -1,0 +1,343 @@
+///|
+#derive(Eq, @debug.Debug)
+pub struct Reference {
+  asset : String
+  prim_path : PrimPath?
+  anchored : Bool
+}
+
+///|
+pub fn Reference::new(
+  asset : String,
+  prim_path? : String,
+) -> Reference raise UsdError {
+  let path = prim_path.map(p => PrimPath::parse(p))
+  if path is Some(p) && p.is_root() {
+    raise InvalidPath("reference target must name a prim")
+  }
+  if asset.is_empty() && path is None {
+    raise CompositionError("internal reference requires a target prim")
+  }
+  { asset, prim_path: path, anchored: false, }
+}
+
+///|
+pub fn Reference::asset(self : Reference) -> String {
+  self.asset
+}
+
+///|
+pub fn Reference::prim_path(self : Reference) -> PrimPath? {
+  self.prim_path
+}
+
+///|
+#derive(Eq, @debug.Debug)
+pub struct ReferenceListOp {
+  explicit : Array[Reference]?
+  prepended : Array[Reference]
+  appended : Array[Reference]
+  deleted : Array[Reference]
+}
+
+///|
+pub fn ReferenceListOp::new(
+  explicit? : Array[Reference],
+  prepended~ : Array[Reference] = [],
+  appended~ : Array[Reference] = [],
+  deleted~ : Array[Reference] = [],
+) -> ReferenceListOp raise UsdError {
+  if explicit is Some(_) &&
+    (!prepended.is_empty() || !appended.is_empty() || !deleted.is_empty()) {
+    raise CompositionError(
+      "explicit references cannot be mixed with list edits in one opinion",
+    )
+  }
+  let lists = [prepended, appended, deleted]
+  if explicit is Some(xs) {
+    lists.push(xs)
+  }
+  for xs in lists {
+    let seen = []
+    for item in xs {
+      if seen.contains(item) {
+        raise CompositionError("duplicate reference in list opinion")
+      }
+      seen.push(item)
+    }
+  }
+  {
+    explicit: explicit.map(xs => xs.copy()),
+    prepended: prepended.copy(),
+    appended: appended.copy(),
+    deleted: deleted.copy(),
+  }
+}
+
+///|
+fn ReferenceListOp::copy(self : ReferenceListOp) -> ReferenceListOp {
+  {
+    explicit: self.explicit.map(xs => xs.copy()),
+    prepended: self.prepended.copy(),
+    appended: self.appended.copy(),
+    deleted: self.deleted.copy(),
+  }
+}
+
+///|
+pub fn PrimSpec::set_references(
+  self : PrimSpec,
+  opinion : ReferenceListOp,
+) -> Unit {
+  self.reference_ops = [opinion.copy()]
+}
+
+///|
+pub fn PrimSpec::references(self : PrimSpec) -> Array[Reference] {
+  let mut items = []
+  for op in self.reference_ops {
+    if op.explicit is Some(xs) {
+      items = xs.copy()
+    }
+    items = items.filter(x => {
+      !op.deleted.contains(x) &&
+      !op.prepended.contains(x) &&
+      !op.appended.contains(x)
+    })
+    items = op.prepended + items + op.appended
+  }
+  items
+}
+
+///|
+fn anchor_prim_references(
+  prim : PrimSpec,
+  owner : String,
+) -> PrimSpec raise UsdError {
+  fn anchor(r : Reference) -> Reference raise UsdError {
+    if r.asset.is_empty() || r.anchored {
+      r
+    } else {
+      { ..r, asset: resolve_identifier(owner, r.asset), anchored: true, }
+    }
+  }
+  let result = prim.copy()
+  result.reference_ops = prim.reference_ops.map(op => {
+    explicit: op.explicit.map(xs => xs.map(anchor)),
+    prepended: op.prepended.map(anchor),
+    appended: op.appended.map(anchor),
+    deleted: op.deleted.map(anchor),
+  })
+  result
+}
+
+///|
+fn remap_target(
+  target : String,
+  from : PrimPath,
+  to : PrimPath,
+) -> String raise UsdError {
+  let parts = target.split(".").to_array()
+  let path = PrimPath::parse(parts[0].to_owned())
+  if !from.contains(path) {
+    raise Unsupported(
+      "reference relationship target outside its imported subtree: " + target,
+    )
+  }
+  path.replace_prefix(from, to).to_string() +
+  (if parts.length() == 2 { "." + parts[1].to_owned() } else { "" })
+}
+
+///|
+fn remap_prim(
+  prim : PrimSpec,
+  from : PrimPath,
+  to : PrimPath,
+) -> PrimSpec raise UsdError {
+  let result = { ..prim.copy(), path: prim.path.replace_prefix(from, to), }
+  for name, targets in prim.relationships {
+    result.relationships[name] = targets.map(t => remap_target(t, from, to))
+  }
+  result
+}
+
+///|
+fn reference_target(
+  layer : Layer,
+  reference : Reference,
+) -> PrimPath raise UsdError {
+  if reference.prim_path is Some(path) {
+    return path
+  }
+  guard layer.metadata.get("defaultPrim") is Some(StringValue(name)) else {
+    raise CompositionError(
+      "reference has no target or defaultPrim: " + layer.identifier,
+    )
+  }
+  PrimPath::root().child(name)
+}
+
+///|
+fn expand_subtree(
+  store : LayerStore,
+  source : Layer,
+  root : PrimPath,
+  chain : Array[String],
+  cache : Map[String, Layer],
+  max_depth : Int32,
+  max_prims : Int32,
+) -> Layer raise UsdError {
+  let key = source.identifier + "#" + root.text
+  if chain.contains(key) {
+    raise CompositionError("reference cycle: " + (chain + [key]).join(" -> "))
+  }
+  if chain.length() >= max_depth {
+    raise LimitExceeded("reference expansion depth")
+  }
+  let next = chain + [key]
+  let result = Layer::new(source.identifier)
+  if !root.is_root() {
+    guard source.prims.get(root.text) is Some(authored) else {
+      raise CompositionError("missing reference target: " + key)
+    }
+    let refs = authored.references()
+    let mut i = refs.length()
+    while i > 0 {
+      i -= 1
+      let reference = refs[i]
+      let id = if reference.asset.is_empty() {
+        source.identifier
+      } else {
+        reference.asset
+      }
+      let target_layer = compose_stack(
+        store,
+        id,
+        [],
+        cache,
+        max_depth,
+        max_prims,
+      )
+      let target = reference_target(target_layer, reference)
+      let imported = expand_subtree(
+        store, target_layer, target, next, cache, max_depth, max_prims,
+      )
+      let mapped = Layer::new(source.identifier)
+      for path in imported.prim_paths() {
+        let prim = remap_prim(imported.prims[path], target, root)
+        mapped.add_prim(prim)
+      }
+      merge_layer_prims(result, mapped, max_prims)
+    }
+    let authored = { ..authored.copy(), reference_ops: [], }
+    result.prims[root.text] = match result.prims.get(root.text) {
+      Some(weak) => merge_prim(weak, authored)
+      None => authored
+    }
+  }
+  for path in source.prim_paths() {
+    let prim = source.prims[path]
+    if prim.path.parent() == Some(root) {
+      let child = expand_subtree(
+        store,
+        source,
+        prim.path,
+        next,
+        cache,
+        max_depth,
+        max_prims,
+      )
+      merge_layer_prims(result, child, max_prims)
+    }
+  }
+  result
+}
+
+///|
+fn write_references(items : Array[Reference]) -> String raise UsdError {
+  let values = items.map(r => {
+    let asset = if r.asset.is_empty() {
+      ""
+    } else {
+      write_value(AssetValue(r.asset), 0)
+    }
+    let target = match r.prim_path {
+      Some(path) => "<" + path.text + ">"
+      None => ""
+    }
+    asset + target
+  })
+  "[" + values.join(", ") + "]"
+}
+
+///|
+fn reference_metadata(
+  prim : PrimSpec,
+) -> Array[(String, String)] raise UsdError {
+  let entries = []
+  if prim.reference_ops.length() > 1 {
+    entries.push(("references", write_references(prim.references())))
+  } else if prim.reference_ops.length() == 1 {
+    let op = prim.reference_ops[0]
+    if op.explicit is Some(xs) {
+      entries.push(("references", write_references(xs)))
+    }
+    if !op.prepended.is_empty() {
+      entries.push(("prepend references", write_references(op.prepended)))
+    }
+    if !op.appended.is_empty() {
+      entries.push(("append references", write_references(op.appended)))
+    }
+    if !op.deleted.is_empty() {
+      entries.push(("delete references", write_references(op.deleted)))
+    }
+  }
+  entries
+}
+
+///|
+fn Parser::reference(self : Parser) -> Reference raise UsdError {
+  let asset = match self.current().kind {
+    AssetToken(asset) => {
+      self.index += 1
+      asset
+    }
+    PathToken(_) => ""
+    _ => raise self.error("expected @asset@ or </Prim> reference")
+  }
+  let prim_path = match self.current().kind {
+    PathToken(path) => {
+      self.index += 1
+      Some(path)
+    }
+    _ => None
+  }
+  if self.current().kind == Symbol('(') {
+    raise Unsupported("reference layer offsets and custom data")
+  }
+  Reference::new(asset, prim_path?)
+}
+
+///|
+fn Parser::reference_list(self : Parser) -> Array[Reference] raise UsdError {
+  if self.take_word("None") {
+    return []
+  }
+  if !self.symbol('[') {
+    return [self.reference()]
+  }
+  let items = []
+  if !self.symbol(']') {
+    while true {
+      items.push(self.reference())
+      if self.symbol(']') {
+        break
+      }
+      self.expect_symbol(',')
+      if self.symbol(']') {
+        break
+      }
+    }
+  }
+  items
+}

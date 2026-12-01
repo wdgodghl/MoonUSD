@@ -74,6 +74,7 @@ pub struct PrimSpec {
   attributes : Map[String, Attribute]
   relationships : Map[String, Array[String]]
   metadata : Map[String, Value]
+  mut reference_ops : Array[ReferenceListOp]
 }
 
 ///|
@@ -96,6 +97,7 @@ pub fn PrimSpec::new(
     attributes: Map([]),
     relationships: Map([]),
     metadata: Map([]),
+    reference_ops: [],
   }
 }
 
@@ -215,7 +217,13 @@ pub fn PrimSpec::copy(self : PrimSpec) -> PrimSpec {
   for name, value in self.metadata {
     metadata[name] = value.copy()
   }
-  { ..self, attributes, relationships, metadata, }
+  {
+    ..self,
+    attributes,
+    relationships,
+    metadata,
+    reference_ops: self.reference_ops.map(op => op.copy()),
+  }
 }
 
 ///|

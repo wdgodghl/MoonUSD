@@ -94,6 +94,8 @@ fn merge_value(weak : Value, strong : Value) -> Value {
 ///|
 fn merge_prim(weak : PrimSpec, strong : PrimSpec) -> PrimSpec raise UsdError {
   let result = weak.copy()
+  result.reference_ops = weak.reference_ops.map(op => op.copy()) +
+    strong.reference_ops.map(op => op.copy())
   if strong.specifier != Over {
     result.specifier = strong.specifier
   }
@@ -192,7 +194,11 @@ fn compose_stack(
     )
     merge_layer_prims(result, child, max_prims)
   }
-  merge_layer_prims(result, source, max_prims)
+  let authored = Layer::new(id)
+  for path in source.prim_paths() {
+    authored.add_prim(anchor_prim_references(source.prims[path], id))
+  }
+  merge_layer_prims(result, authored, max_prims)
   // Layer metadata is supplied by this layer-stack's root, not by sublayers.
   for key, value in source.metadata {
     result.metadata[key] = value.copy()
@@ -219,7 +225,20 @@ pub fn compose(
     raise LimitExceeded("invalid composition budget")
   }
   let id = normalize_identifier(root_identifier)
-  let layer = compose_stack(store, id, [], Map([]), max_depth, max_prims).copy()
+  let cache = Map([])
+  let stack = compose_stack(store, id, [], cache, max_depth, max_prims)
+  let layer = expand_subtree(
+    store,
+    stack,
+    PrimPath::root(),
+    [],
+    cache,
+    max_depth,
+    max_prims,
+  )
+  for key, value in stack.metadata {
+    layer.metadata[key] = value.copy()
+  }
   { layer, }
 }
 

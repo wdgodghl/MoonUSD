@@ -107,6 +107,7 @@ pub struct PrimSpec {
   attributes : Map[String, Attribute]
   relationships : Map[String, Array[String]]
   metadata : Map[String, Value]
+  mut reference_ops : Array[ReferenceListOp]
 }
 pub fn PrimSpec::attribute(Self, String) -> Attribute?
 pub fn PrimSpec::attribute_names(Self) -> Array[String]
@@ -114,13 +115,34 @@ pub fn PrimSpec::copy(Self) -> Self
 pub fn PrimSpec::metadata(Self, String) -> Value?
 pub fn PrimSpec::new(String, Specifier, type_name? : String) -> Self raise UsdError
 pub fn PrimSpec::path(Self) -> PrimPath
+pub fn PrimSpec::references(Self) -> Array[Reference]
 pub fn PrimSpec::relationship(Self, String) -> Array[String]?
 pub fn PrimSpec::relationship_names(Self) -> Array[String]
 pub fn PrimSpec::set_attribute(Self, Attribute) -> Unit raise UsdError
 pub fn PrimSpec::set_metadata(Self, String, Value) -> Unit
+pub fn PrimSpec::set_references(Self, ReferenceListOp) -> Unit
 pub fn PrimSpec::set_relationship(Self, String, Array[String]) -> Unit raise UsdError
 pub fn PrimSpec::specifier(Self) -> Specifier
 pub fn PrimSpec::type_name(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub struct Reference {
+  asset : String
+  prim_path : PrimPath?
+  anchored : Bool
+}
+pub fn Reference::asset(Self) -> String
+pub fn Reference::new(String, prim_path? : String) -> Self raise UsdError
+pub fn Reference::prim_path(Self) -> PrimPath?
+
+#derive(Eq, @debug.Debug)
+pub struct ReferenceListOp {
+  explicit : Array[Reference]?
+  prepended : Array[Reference]
+  appended : Array[Reference]
+  deleted : Array[Reference]
+}
+pub fn ReferenceListOp::new(explicit? : Array[Reference], prepended? : Array[Reference], appended? : Array[Reference], deleted? : Array[Reference]) -> Self raise UsdError
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Specifier {
