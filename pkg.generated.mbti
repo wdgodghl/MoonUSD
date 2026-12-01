@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn compose(LayerStore, String, max_depth? : Int32, max_prims? : Int32) -> Stage raise UsdError
+
 pub fn parse_layer(String, String, max_depth? : Int32, max_prims? : Int32) -> Layer raise UsdError
 
 pub fn supported_type(String) -> Bool
@@ -65,6 +67,14 @@ pub fn Layer::prim_paths(Self) -> Array[String]
 pub fn Layer::set_metadata(Self, String, Value) -> Unit
 pub fn Layer::sublayers(Self) -> Array[String]
 
+#derive(@debug.Debug)
+pub struct LayerStore {
+  layers : Map[String, Layer]
+}
+pub fn LayerStore::add(Self, Layer) -> Unit raise UsdError
+pub fn LayerStore::contains(Self, String) -> Bool
+pub fn LayerStore::new() -> Self
+
 #derive(Eq, @debug.Debug)
 pub struct LexToken {
   kind : TokenKind
@@ -118,6 +128,16 @@ pub(all) enum Specifier {
   Over
   Class
 }
+
+#derive(@debug.Debug)
+pub struct Stage {
+  layer : Layer
+}
+pub fn Stage::attribute_value(Self, String, String) -> Value?
+pub fn Stage::metadata(Self, String) -> Value?
+pub fn Stage::prim(Self, String) -> PrimSpec?
+pub fn Stage::prim_paths(Self) -> Array[String]
+pub fn Stage::to_layer(Self, String) -> Layer raise UsdError
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TokenKind {
