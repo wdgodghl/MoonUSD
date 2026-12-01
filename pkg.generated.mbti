@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn parse_layer(String, String, max_depth? : Int32, max_prims? : Int32) -> Layer raise UsdError
+
 pub fn supported_type(String) -> Bool
 
 pub fn tokenize(String, max_tokens? : Int32, max_source_units? : Int32) -> Array[LexToken] raise UsdError
@@ -32,11 +34,13 @@ pub struct Attribute {
   name : String
   type_name : String
   mut default_value : Value?
+  custom : Bool
+  uniform : Bool
 }
 pub fn Attribute::copy(Self) -> Self
 pub fn Attribute::default_value(Self) -> Value?
 pub fn Attribute::name(Self) -> String
-pub fn Attribute::new(String, String, value? : Value) -> Self raise UsdError
+pub fn Attribute::new(String, String, value? : Value, custom? : Bool, uniform? : Bool) -> Self raise UsdError
 pub fn Attribute::set_default(Self, Value) -> Unit raise UsdError
 pub fn Attribute::type_name(Self) -> String
 

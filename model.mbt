@@ -12,6 +12,8 @@ pub struct Attribute {
   name : String
   type_name : String
   mut default_value : Value?
+  custom : Bool
+  uniform : Bool
 }
 
 ///|
@@ -19,6 +21,8 @@ pub fn Attribute::new(
   name : String,
   type_name : String,
   value? : Value,
+  custom~ : Bool = false,
+  uniform~ : Bool = false,
 ) -> Attribute raise UsdError {
   if !valid_property_name(name) {
     raise InvalidPath(name)
@@ -29,7 +33,7 @@ pub fn Attribute::new(
   if value is Some(v) {
     v.validate(type_name)
   }
-  { name, type_name, default_value: value.map(v => v.copy()), }
+  { name, type_name, default_value: value.map(v => v.copy()), custom, uniform, }
 }
 
 ///|
