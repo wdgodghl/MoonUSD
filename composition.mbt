@@ -94,6 +94,20 @@ fn merge_value(weak : Value, strong : Value) -> Value {
 ///|
 fn merge_prim(weak : PrimSpec, strong : PrimSpec) -> PrimSpec raise UsdError {
   let result = weak.copy()
+  if strong.variant_set is Some(name) {
+    result.declare_variant_set(name)
+    result.variant_declared = weak.variant_declared || strong.variant_declared
+  }
+  if strong.variant_selection is Some(choice) {
+    result.variant_selection = Some(choice)
+  }
+  for name, layer in strong.variants {
+    if result.variants.get(name) is Some(previous) {
+      merge_layer_prims(previous, layer, 100000)
+    } else {
+      result.variants[name] = layer.copy()
+    }
+  }
   result.reference_ops = weak.reference_ops.map(op => op.copy()) +
     strong.reference_ops.map(op => op.copy())
   if strong.specifier != Over {
@@ -251,6 +265,12 @@ pub fn compose(
   )
   for key, value in stack.metadata {
     layer.metadata[key] = value.copy()
+  }
+  for _, prim in layer.prims {
+    prim.variants.clear()
+    prim.variant_set = None
+    prim.variant_selection = None
+    prim.variant_declared = false
   }
   { layer, }
 }

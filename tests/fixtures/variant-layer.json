@@ -1,0 +1,8 @@
+{
+  "root": "scene.usda",
+  "layers": {
+    "base.usda": "#usda 1.0\ndef \"A\" (\n prepend variantSets = \"lod\"\n variants = { string lod = \"high\" }\n) {\n variantSet \"lod\" = {\n  \"high\" {\n   int faces = 100\n  }\n  \"low\" {\n   int faces = 10\n  }\n }\n}\n",
+    "scene.usda": "#usda 1.0\n(subLayers = [@base.usda@])\nover \"A\" (variants = { string lod = \"low\" }) {}\n"
+  },
+  "queries": [{"prim": "/A", "attribute": "faces"}]
+}

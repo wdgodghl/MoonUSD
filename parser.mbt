@@ -235,6 +235,36 @@ fn Parser::metadata(
     }
     seen[opinion_key] = true
     self.expect_symbol('=')
+    if prim is Some(prim) && (key == "variantSets" || key == "variants") {
+      let value = self.value(None, 0)
+      if key == "variantSets" {
+        if mode != "" && mode != "prepend" {
+          raise Unsupported("variant set list edit: " + mode)
+        }
+        let name = match value {
+          StringValue(name) => name
+          ArrayValue([StringValue(name)]) => name
+          _ => raise Unsupported("exactly one variant set per prim")
+        }
+        prim.declare_variant_set(name)
+      } else {
+        if mode != "" {
+          raise Unsupported("variant selection list edit")
+        }
+        guard value is DictionaryValue(choices) && choices.length() == 1 else {
+          raise Unsupported("exactly one variant selection per prim")
+        }
+        for name, choice in choices {
+          guard choice is StringValue(choice) else {
+            raise self.error("variant selection requires string")
+          }
+          prim.select_variant(name, choice)
+        }
+      }
+      self.symbol(';') |> ignore
+      self.symbol(',') |> ignore
+      continue
+    }
     if key == "references" && prim is Some(_) {
       let items = self.reference_list()
       match mode {
@@ -335,6 +365,7 @@ fn Parser::prim(
   while !self.symbol('}') {
     match self.current().kind {
       Word("def" | "over" | "class") => self.prim(layer, path, depth + 1)
+      Word("variantSet") => self.variant_set(prim, depth + 1)
       End => raise self.error("unterminated prim")
       _ => self.property(prim)
     }

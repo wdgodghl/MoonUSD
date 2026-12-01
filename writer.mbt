@@ -146,6 +146,7 @@ fn write_prim(
   prim : PrimSpec,
   depth : Int32,
   out : StringBuilder,
+  children~ : Map[String, Array[String]] = Map([]),
 ) -> Unit raise UsdError {
   if depth > 128 {
     raise LimitExceeded("USDA prim writer nesting")
@@ -162,11 +163,56 @@ fn write_prim(
   }
   out.write_string(
     quote_usda(prim.path.name()) +
-    write_metadata(prim.metadata, [], depth, extra=reference_metadata(prim)) +
+    write_metadata(
+      prim.metadata,
+      [],
+      depth,
+      extra=reference_metadata(prim) + variant_metadata(prim),
+    ) +
     "\n" +
     indent +
     "{\n",
   )
+  write_properties(prim, depth + 1, out)
+  write_variants(prim, depth + 1, out)
+  let children = if children.is_empty() { child_index(layer) } else { children }
+  for path in children.get(prim.path.text).unwrap_or([]) {
+    let child = layer.prims[path]
+    if child.path.parent() == Some(prim.path) {
+      write_prim(layer, child, depth + 1, out, children~)
+    }
+  }
+  out.write_string(indent + "}\n")
+}
+
+///|
+/// Deterministic USDA serialization of the supported scene profile.
+pub fn write_layer(layer : Layer) -> String raise UsdError {
+  let out = StringBuilder()
+  out.write_string("#usda 1.0\n")
+  out.write_string(write_metadata(layer.metadata, layer.sublayers, 0))
+  out.write_char('\n')
+  let children = child_index(layer)
+  for path in layer.prim_paths() {
+    let prim = layer.prims[path]
+    let parent = prim.path.parent().unwrap()
+    if !parent.is_root() && !layer.prims.contains(parent.text) {
+      raise CompositionError("missing parent: " + parent.text)
+    }
+    if parent.is_root() {
+      write_prim(layer, prim, 0, out, children~)
+    }
+  }
+  out.to_string()
+}
+
+///|
+fn write_properties(
+  prim : PrimSpec,
+  depth : Int32,
+  out : StringBuilder,
+) -> Unit raise UsdError {
+  let indent = String::make((depth - 1) * 4, ' ')
   for name in prim.attribute_names() {
     let attr = prim.attributes[name]
     out.write_string(indent + "    ")
@@ -178,9 +224,9 @@ fn write_prim(
     }
     out.write_string(attr.type_name + " " + name)
     if attr.default_value is Some(value) {
-      out.write_string(" = " + write_value(value, depth + 1))
+      out.write_string(" = " + write_value(value, depth))
     }
-    out.write_string(write_metadata(attr.metadata, [], depth + 1))
+    out.write_string(write_metadata(attr.metadata, [], depth))
     out.write_char('\n')
     if attr.samples_authored {
       out.write_string(indent + "    ")
@@ -197,7 +243,7 @@ fn write_prim(
           "        " +
           sample.0.to_string() +
           ": " +
-          write_value(sample.1, depth + 2) +
+          write_value(sample.1, depth + 1) +
           ",\n",
         )
       }
@@ -211,35 +257,8 @@ fn write_prim(
       "    rel " +
       name +
       " = " +
-      write_value(ArrayValue(targets.map(x => PathValue(x))), depth + 1) +
+      write_value(ArrayValue(targets.map(x => PathValue(x))), depth) +
       "\n",
     )
   }
-  for path in layer.prim_paths() {
-    let child = layer.prims[path]
-    if child.path.parent() == Some(prim.path) {
-      write_prim(layer, child, depth + 1, out)
-    }
-  }
-  out.write_string(indent + "}\n")
-}
-
-///|
-/// Deterministic USDA serialization of the supported scene profile.
-pub fn write_layer(layer : Layer) -> String raise UsdError {
-  let out = StringBuilder()
-  out.write_string("#usda 1.0\n")
-  out.write_string(write_metadata(layer.metadata, layer.sublayers, 0))
-  out.write_char('\n')
-  for path in layer.prim_paths() {
-    let prim = layer.prims[path]
-    let parent = prim.path.parent().unwrap()
-    if !parent.is_root() && !layer.prims.contains(parent.text) {
-      raise CompositionError("missing parent: " + parent.text)
-    }
-    if parent.is_root() {
-      write_prim(layer, prim, 0, out)
-    }
-  }
-  out.to_string()
 }

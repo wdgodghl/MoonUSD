@@ -127,22 +127,33 @@ pub struct PrimSpec {
   relationships : Map[String, Array[String]]
   metadata : Map[String, Value]
   mut reference_ops : Array[ReferenceListOp]
+  mut variant_set : String?
+  mut variant_selection : String?
+  mut variant_declared : Bool
+  variants : Map[String, Layer]
 }
 pub fn PrimSpec::attribute(Self, String) -> Attribute?
 pub fn PrimSpec::attribute_names(Self) -> Array[String]
 pub fn PrimSpec::copy(Self) -> Self
+pub fn PrimSpec::declare_variant_set(Self, String) -> Unit raise UsdError
 pub fn PrimSpec::metadata(Self, String) -> Value?
 pub fn PrimSpec::new(String, Specifier, type_name? : String) -> Self raise UsdError
 pub fn PrimSpec::path(Self) -> PrimPath
 pub fn PrimSpec::references(Self) -> Array[Reference]
 pub fn PrimSpec::relationship(Self, String) -> Array[String]?
 pub fn PrimSpec::relationship_names(Self) -> Array[String]
+pub fn PrimSpec::select_variant(Self, String, String) -> Unit raise UsdError
 pub fn PrimSpec::set_attribute(Self, Attribute) -> Unit raise UsdError
 pub fn PrimSpec::set_metadata(Self, String, Value) -> Unit raise UsdError
 pub fn PrimSpec::set_references(Self, ReferenceListOp) -> Unit
 pub fn PrimSpec::set_relationship(Self, String, Array[String]) -> Unit raise UsdError
+pub fn PrimSpec::set_variant(Self, String, String, Layer) -> Unit raise UsdError
 pub fn PrimSpec::specifier(Self) -> Specifier
 pub fn PrimSpec::type_name(Self) -> String?
+pub fn PrimSpec::variant(Self, String) -> Layer?
+pub fn PrimSpec::variant_names(Self) -> Array[String]
+pub fn PrimSpec::variant_selection(Self) -> String?
+pub fn PrimSpec::variant_set_name(Self) -> String?
 
 #derive(Eq, @debug.Debug)
 pub struct Reference {

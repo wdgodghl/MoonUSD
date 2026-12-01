@@ -1,0 +1,5 @@
+{
+  "root": "scene.usda",
+  "layers": {"scene.usda": "#usda 1.0\ndef \"A\" (\n prepend variantSets = \"lod\"\n variants = { string lod = \"high\" }\n) {\n int x = 9\n variantSet \"lod\" = {\n  \"high\" {\n   int x = 2\n   def \"Mesh\" {\n    int faces = 10\n   }\n  }\n  \"low\" {\n   int x = 1\n  }\n }\n}\n"},
+  "queries": [{"prim": "/A", "attribute": "x"}]
+}

@@ -155,6 +155,13 @@ fn remap_prim(
   to : PrimPath,
 ) -> PrimSpec raise UsdError {
   let result = { ..prim.copy(), path: prim.path.replace_prefix(from, to), }
+  for name, layer in prim.variants {
+    let mapped = Layer::new(layer.identifier)
+    for path in layer.prim_paths() {
+      mapped.add_prim(remap_prim(layer.prims[path], from, to))
+    }
+    result.variants[name] = mapped
+  }
   for name, targets in prim.relationships {
     result.relationships[name] = targets.map(t => remap_target(t, from, to))
   }
@@ -186,6 +193,8 @@ fn expand_subtree(
   cache : Map[String, Layer],
   max_depth : Int32,
   max_prims : Int32,
+  selections~ : Map[String, (String, String)] = Map([]),
+  children~ : Map[String, Array[String]] = Map([]),
 ) -> Layer raise UsdError {
   let key = source.identifier + "#" + root.text
   if chain.contains(key) {
@@ -196,6 +205,8 @@ fn expand_subtree(
   }
   let next = chain + [key]
   let result = Layer::new(source.identifier)
+  let mut effective = source
+  let mut expanded_variant = false
   if !root.is_root() {
     guard source.prims.get(root.text) is Some(authored) else {
       raise CompositionError("missing reference target: " + key)
@@ -207,6 +218,10 @@ fn expand_subtree(
       raise Unsupported("scene instancing: " + root.text)
     }
     let refs = authored.references()
+    let choice = match selections.get(root.text) {
+      Some((set, choice)) if authored.variant_set == Some(set) => Some(choice)
+      _ => authored.variant_selection
+    }
     let mut i = refs.length()
     while i > 0 {
       i -= 1
@@ -225,8 +240,29 @@ fn expand_subtree(
         max_prims,
       )
       let target = reference_target(target_layer, reference)
+      let overrides = Map([])
+      for _, prim in source.prims {
+        if root.contains(prim.path) &&
+          prim.variant_set is Some(set) &&
+          prim.variant_selection is Some(choice) {
+          overrides[prim.path.replace_prefix(root, target).text] = (set, choice)
+        }
+      }
+      for path, selection in selections {
+        let path = PrimPath::parse(path)
+        if root.contains(path) {
+          overrides[path.replace_prefix(root, target).text] = selection
+        }
+      }
       let imported = expand_subtree(
-        store, target_layer, target, next, cache, max_depth, max_prims,
+        store,
+        target_layer,
+        target,
+        next,
+        cache,
+        max_depth,
+        max_prims,
+        selections=overrides,
       )
       let mapped = Layer::new(source.identifier)
       for path in imported.prim_paths() {
@@ -235,23 +271,52 @@ fn expand_subtree(
       }
       merge_layer_prims(result, mapped, max_prims)
     }
-    let authored = { ..authored.copy(), reference_ops: [], }
+    if choice is Some(choice) && choice != "" {
+      if authored.variants.get(choice) is Some(patch) {
+        merge_layer_prims(result, patch, max_prims)
+        effective = Layer::new(source.identifier)
+        expanded_variant = true
+        merge_layer_prims(effective, patch, max_prims)
+        merge_layer_prims(effective, source, max_prims)
+      } else if authored.variant_set is Some(set) {
+        let available = result.prims.get(root.text)
+        if !(available is Some(p) &&
+          p.variant_set == Some(set) &&
+          p.variants.contains(choice)) {
+          raise CompositionError(
+            "unknown variant " + set + "=" + choice + " at " + root.text,
+          )
+        }
+      }
+    }
+    let authored = {
+      ..authored.copy(),
+      reference_ops: [],
+      variant_selection: choice,
+    }
     result.prims[root.text] = match result.prims.get(root.text) {
       Some(weak) => merge_prim(weak, authored)
       None => authored
     }
   }
-  for path in source.prim_paths() {
-    let prim = source.prims[path]
+  let children = if children.is_empty() || expanded_variant {
+    child_index(effective)
+  } else {
+    children
+  }
+  for path in children.get(root.text).unwrap_or([]) {
+    let prim = effective.prims[path]
     if prim.path.parent() == Some(root) {
       let child = expand_subtree(
         store,
-        source,
+        effective,
         prim.path,
         next,
         cache,
         max_depth,
         max_prims,
+        selections~,
+        children~,
       )
       merge_layer_prims(result, child, max_prims)
     }

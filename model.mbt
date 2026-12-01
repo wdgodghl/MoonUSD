@@ -91,6 +91,10 @@ pub struct PrimSpec {
   relationships : Map[String, Array[String]]
   metadata : Map[String, Value]
   mut reference_ops : Array[ReferenceListOp]
+  mut variant_set : String?
+  mut variant_selection : String?
+  mut variant_declared : Bool
+  variants : Map[String, Layer]
 }
 
 ///|
@@ -114,6 +118,10 @@ pub fn PrimSpec::new(
     relationships: Map([]),
     metadata: Map([]),
     reference_ops: [],
+    variant_set: None,
+    variant_selection: None,
+    variant_declared: false,
+    variants: Map([]),
   }
 }
 
@@ -239,6 +247,7 @@ pub fn PrimSpec::copy(self : PrimSpec) -> PrimSpec {
     relationships,
     metadata,
     reference_ops: self.reference_ops.map(op => op.copy()),
+    variants: self.variants.map((_, layer) => layer.copy()),
   }
 }
 
