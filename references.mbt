@@ -200,6 +200,12 @@ fn expand_subtree(
     guard source.prims.get(root.text) is Some(authored) else {
       raise CompositionError("missing reference target: " + key)
     }
+    if authored.metadata.get("active") == Some(BoolValue(false)) {
+      raise Unsupported("inactive prim composition: " + root.text)
+    }
+    if authored.metadata.get("instanceable") == Some(BoolValue(true)) {
+      raise Unsupported("scene instancing: " + root.text)
+    }
     let refs = authored.references()
     let mut i = refs.length()
     while i > 0 {

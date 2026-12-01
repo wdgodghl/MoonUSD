@@ -127,3 +127,24 @@ test "unsupported reference offsets and unrepresentable relationship opinions fa
     assert_true(rejected)
   }
 }
+
+///|
+test "activation and instancing metadata cannot silently alter composition" {
+  for
+    source in [
+      "#usda 1.0\ndef \"A\" (active = false) {}", "#usda 1.0\ndef \"A\" (instanceable = true) {}",
+    ] {
+    let store = @moonusd.LayerStore::new()
+    let layer = @moonusd.parse_layer("scene", source)
+    assert_eq(layer, @moonusd.parse_layer("scene", @moonusd.write_layer(layer)))
+    store.add(layer)
+    assert_true(
+      try {
+        @moonusd.compose(store, "scene") |> ignore
+        false
+      } catch {
+        _ => true
+      },
+    )
+  }
+}
