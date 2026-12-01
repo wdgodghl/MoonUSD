@@ -17,6 +17,8 @@ pub fn valid_property_name(String) -> Bool
 
 pub fn version() -> String
 
+pub fn write_layer(Layer) -> String raise UsdError
+
 // Errors
 #derive(Eq, @debug.Debug)
 pub(all) suberror UsdError {
