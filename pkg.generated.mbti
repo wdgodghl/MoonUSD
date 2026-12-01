@@ -26,6 +26,38 @@ pub(all) suberror UsdError {
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub struct Attribute {
+  name : String
+  type_name : String
+  mut default_value : Value?
+}
+pub fn Attribute::copy(Self) -> Self
+pub fn Attribute::default_value(Self) -> Value?
+pub fn Attribute::name(Self) -> String
+pub fn Attribute::new(String, String, value? : Value) -> Self raise UsdError
+pub fn Attribute::set_default(Self, Value) -> Unit raise UsdError
+pub fn Attribute::type_name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Layer {
+  identifier : String
+  prims : Map[String, PrimSpec]
+  metadata : Map[String, Value]
+  sublayers : Array[String]
+}
+pub fn Layer::add_prim(Self, PrimSpec) -> Unit
+pub fn Layer::add_sublayer(Self, String) -> Unit raise UsdError
+pub fn Layer::copy(Self) -> Self
+pub fn Layer::define_prim(Self, String, type_name? : String) -> PrimSpec raise UsdError
+pub fn Layer::identifier(Self) -> String
+pub fn Layer::metadata(Self, String) -> Value?
+pub fn Layer::new(String) -> Self raise UsdError
+pub fn Layer::prim(Self, String) -> PrimSpec?
+pub fn Layer::prim_paths(Self) -> Array[String]
+pub fn Layer::set_metadata(Self, String, Value) -> Unit
+pub fn Layer::sublayers(Self) -> Array[String]
+
+#derive(Eq, @debug.Debug)
 pub struct PrimPath {
   text : String
 }
@@ -38,6 +70,36 @@ pub fn PrimPath::parse(String) -> Self raise UsdError
 pub fn PrimPath::replace_prefix(Self, Self, Self) -> Self raise UsdError
 pub fn PrimPath::root() -> Self
 pub fn PrimPath::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct PrimSpec {
+  path : PrimPath
+  mut specifier : Specifier
+  mut type_name : String?
+  attributes : Map[String, Attribute]
+  relationships : Map[String, Array[String]]
+  metadata : Map[String, Value]
+}
+pub fn PrimSpec::attribute(Self, String) -> Attribute?
+pub fn PrimSpec::attribute_names(Self) -> Array[String]
+pub fn PrimSpec::copy(Self) -> Self
+pub fn PrimSpec::metadata(Self, String) -> Value?
+pub fn PrimSpec::new(String, Specifier, type_name? : String) -> Self raise UsdError
+pub fn PrimSpec::path(Self) -> PrimPath
+pub fn PrimSpec::relationship(Self, String) -> Array[String]?
+pub fn PrimSpec::relationship_names(Self) -> Array[String]
+pub fn PrimSpec::set_attribute(Self, Attribute) -> Unit raise UsdError
+pub fn PrimSpec::set_metadata(Self, String, Value) -> Unit
+pub fn PrimSpec::set_relationship(Self, String, Array[String]) -> Unit raise UsdError
+pub fn PrimSpec::specifier(Self) -> Specifier
+pub fn PrimSpec::type_name(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Specifier {
+  Def
+  Over
+  Class
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Value {
