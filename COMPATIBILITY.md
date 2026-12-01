@@ -1,6 +1,6 @@
 # Compatibility profile: 0.1.0
 
-This file describes the current implementation. The target for the final 0.2.0 delivery is specified separately in [ACCEPTANCE.md](ACCEPTANCE.md); planned capabilities there are not current compatibility claims.
+This file describes the current implementation. The final delivery scope is specified separately in [ACCEPTANCE.md](ACCEPTANCE.md); planned capabilities there are not current compatibility claims.
 
 MoonUSD provides a bounded, independently implemented USD scene-data profile. Its Stage is a composed snapshot of supported authored data; it does not synthesize schema properties or evaluate geometry, transforms, materials, physics, or rendering.
 
