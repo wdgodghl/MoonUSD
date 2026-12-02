@@ -2,6 +2,8 @@
 
 This file describes the current implementation. The final delivery scope is specified separately in [ACCEPTANCE.md](ACCEPTANCE.md); planned capabilities there are not current compatibility claims.
 
+The expanded acceptance scope includes USDC reading, USDZ packaging, additional types/composition mechanisms and spatial/schema queries. Those extensions are not implemented by this baseline. Exclusions below describe the current code, not exclusions from the final commitment.
+
 MoonUSD provides a bounded, independently implemented USD scene-data profile. Its Stage is a composed snapshot of supported authored data; it does not synthesize schema properties or evaluate geometry, transforms, materials, physics, or rendering.
 
 ## Supported
