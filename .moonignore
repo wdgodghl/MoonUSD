@@ -12,6 +12,3 @@ cmd/
 *_wbtest.mbt
 *.log
 .env*
-private/
-submission/
-申报材料/

@@ -123,6 +123,6 @@ if __name__ == "__main__":
     fixtures = sorted((ROOT / "examples").glob("*.json")) + sorted((ROOT / "tests/fixtures").glob("*.json"))
     for fixture in fixtures:
         verify(fixture)
-    assert len(fixtures) >= 24, "acceptance baseline requires at least 24 independent scene bundles"
+    assert len(fixtures) >= 24, "regression suite requires at least 24 independent scene bundles"
     verify_generated_mesh()
     print(f"OpenUSD 26.11: {len(fixtures)} scene bundles verified")

@@ -4,11 +4,11 @@
 
 MoonUSD 是 MoonBit 原生的 USD 场景描述与组合库。我希望让 MoonBit 工具直接读取、编辑和组合 USD 场景，为资产流水线、场景编辑器、渲染与仿真程序提供可复用的基础设施。
 
-当前 `0.1.2` 实现了限定范围内的 USDA 场景编辑、稳定文本读写、子图层与引用组合、受限变体、属性元数据、时间采样、检查及扁平化导出。核心处理全部使用 MoonBit，不需要在运行时调用 OpenUSD、Python 或 Three.js。完整支持范围见 [COMPATIBILITY.md](COMPATIBILITY.md)，逐项验证记录见 [DELIVERY.md](DELIVERY.md)。
+当前 `0.1.2` 实现了限定范围内的 USDA 场景编辑、稳定文本读写、子图层与引用组合、受限变体、属性元数据、时间采样、检查及扁平化导出。核心处理全部使用 MoonBit，不需要在运行时调用 OpenUSD、Python 或 Three.js。完整支持范围见 [COMPATIBILITY.md](COMPATIBILITY.md)，逐项验证记录见 [VERIFICATION.md](VERIFICATION.md)。
 
-本届最终交付的必做功能、变体限制、对照测试和发布门槛统一记录于 [最终验收边界](ACCEPTANCE.md)。该文档描述目标，当前支持状态以兼容性文档为准。
+后续功能、组合机制和格式兼容计划见 [开发路线图](ROADMAP.md)。当前支持状态以兼容性文档为准。
 
-最终承诺已扩展到 USDC 读取、USDZ 读写、完整常用类型、更多组合机制、变换/几何/相机/基础材质网络查询及实例处理。这些扩展属于待实现目标，当前源码未具备全部能力；已有 56 项测试和 27 组对照仅验证基础阶段。
+开发路线图包括 USDC 读取、USDZ 读写、完整常用类型、更多组合机制、变换/几何/相机/基础材质网络查询及实例处理。这些扩展属于待实现目标，当前源码未具备全部能力；已有 56 项测试和 27 组对照验证当前实现。
 
 ## 获取和运行
 
@@ -109,7 +109,7 @@ python tools/check-package.py
 
 `path.mbt`、`value.mbt`、`model.mbt` 提供场景模型；`lexer.mbt`、`parser.mbt`、`writer.mbt` 处理文本；`composition.mbt`、`references.mbt`、`time.mbt` 负责组合与采样；`inspection.mbt` 与 `api/` 提供宿主接口。`tools/moonusd.mjs` 只负责文件读写和参数处理。
 
-变更见 [CHANGELOG.md](CHANGELOG.md)。基础阶段的功能、工作流及本地打包验证已实现；后续按验收边界完成文件兼容、组合、三维查询、实例、真实资产与规模扩展。USDC 读取、USDZ 读写和指定 schema 默认值已纳入最终承诺；原生 USDC 写出、完整 OpenUSD 兼容、渲染和着色器执行继续排除。mooncakes.io 发布及注册表安装验证尚未进行。
+变更见 [CHANGELOG.md](CHANGELOG.md)。基础阶段的功能、工作流及本地打包验证已实现；后续计划扩展文件兼容、组合、三维查询、实例、真实资产与规模扩展。USDC 读取、USDZ 读写和指定 schema 默认值列入路线图；原生 USDC 写出、完整 OpenUSD 兼容、渲染和着色器执行继续排除。mooncakes.io 发布及注册表安装验证尚未进行。
 
 ## 来源与许可证
 

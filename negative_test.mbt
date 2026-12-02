@@ -1,5 +1,5 @@
 ///|
-test "acceptance failures cover malformed data dependencies variants and budgets" {
+test "invalid input covers malformed data dependencies variants and budgets" {
   let invalid_sources = [
     "#usda 1.0\ndef \"bad/name\" {}", "#usda 1.0\ndef \"A\" { int x = 2147483648 }",
     "#usda 1.0\ndef \"A\" { float x = 1e50 }", "#usda 1.0\ndef \"A\" { double x = }",

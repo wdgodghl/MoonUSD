@@ -22,11 +22,11 @@ with tempfile.TemporaryDirectory(prefix="moonusd-consumer-") as directory:
             parts = PurePosixPath(name).parts
             assert not name.startswith("/") and ".." not in parts
             assert not any(part.startswith(".") for part in parts), name
-            assert parts[0] not in {"tools", "tests", "api", "cmd", "private", "submission", "申报材料"}, name
+            assert parts[0] not in {"tools", "tests", "api", "cmd"}, name
             assert not name.endswith(("_test.mbt", "_wbtest.mbt", ".log")), name
         archive.extractall(package)
     (directory / "moon.work").write_text('members = ["package", "consumer"]\n', encoding="utf-8")
-    (consumer / "moon.mod").write_text(f'name = "acceptance/consumer"\nimport {{ "wdgodghl/moonusd@{version}" }}\n', encoding="utf-8")
+    (consumer / "moon.mod").write_text(f'name = "moonusd-smoke/consumer"\nimport {{ "wdgodghl/moonusd@{version}" }}\n', encoding="utf-8")
     (consumer / "moon.pkg").write_text('import { "wdgodghl/moonusd" }\npkgtype(kind: "executable")\n', encoding="utf-8")
     (consumer / "main.mbt").write_text('''///|
 fn main {

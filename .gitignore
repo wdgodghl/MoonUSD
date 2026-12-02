@@ -10,5 +10,3 @@ __pycache__/
 .env
 .env.*
 *.local.*
-private/
-submission/
